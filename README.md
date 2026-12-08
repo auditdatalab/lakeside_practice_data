@@ -14,7 +14,7 @@ No real company, person or system was used. Table and field names follow SAP's p
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/start_here.ipynb)
 
-Click the button. Google Colab opens the **Start here** notebook. Sign in with any Google account, then choose **Runtime → Run all**. The notebook downloads the data, loads it, runs the duplicate invoice test from Audit Data Lab issue 1 and checks the result against the answer key. It takes about two minutes, and then you can ask your own questions.
+Click the button. Google Colab opens the **Start here** notebook. Sign in with any Google account and run the boxes one by one. The notebook downloads the data, gives you the prompt from Audit Data Lab issue 1, lets the AI write the test for you, and then checks the AI's answer against the answer key. That is the whole method: **you bring the audit question and the rules, the AI writes the code, you check the answer.**
 
 ### Option 2: Excel, Power BI or your audit tool (IDEA, Arbutus, ACL)
 
@@ -40,6 +40,7 @@ The first runs the issue 1 test in Python (needs pandas), the second the same te
 | Folder or file | Content |
 |---|---|
 | start_here.ipynb | The Colab notebook from option 1 |
+| prompts | The prompt for each Audit Data Lab issue, with the numbers you should get |
 | INPUTS | 23 tables as CSV: T001, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
 | DATA_DICTIONARY.md | Plain English description of every table and field. Paste it into your AI assistant together with your question |
 | ANSWER_KEY | Every planted case by document number and the expected result of each test. Try first, then look |
