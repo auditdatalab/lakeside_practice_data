@@ -1,0 +1,32 @@
+SPRAS,KTOPL,SAKNR,TXT50
+E,LCCA,011000,Buildings
+E,LCCA,021000,Machinery and equipment
+E,LCCA,031000,Vehicles
+E,LCCA,032000,IT hardware
+E,LCCA,011900,Accumulated depreciation buildings
+E,LCCA,021900,Accumulated depreciation machinery
+E,LCCA,031900,Accumulated depreciation vehicles
+E,LCCA,032900,Accumulated depreciation IT hardware
+E,LCCA,113100,Bank main account
+E,LCCA,113109,Bank outgoing payments clearing
+E,LCCA,154000,Input VAT
+E,LCCA,159000,Down payments made
+E,LCCA,160000,Trade payables (vendor reconciliation)
+E,LCCA,191100,Goods received / invoice received clearing
+E,LCCA,196000,Accrued expenses
+E,LCCA,176000,Payroll liabilities
+E,LCCA,300000,Raw materials and parts inventory
+E,LCCA,276000,Cash discount received
+E,LCCA,400000,Raw materials consumption
+E,LCCA,410000,Purchased services
+E,LCCA,415000,Freight and logistics
+E,LCCA,420000,Utilities
+E,LCCA,430000,Rent and leasing
+E,LCCA,440000,Consulting and legal fees
+E,LCCA,450000,IT and software
+E,LCCA,460000,Travel expenses
+E,LCCA,470000,Repairs and maintenance
+E,LCCA,480000,Other operating expenses
+E,LCCA,481000,Office supplies
+E,LCCA,490000,Depreciation
+E,LCCA,500000,Wages and salaries
