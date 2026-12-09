@@ -2,7 +2,7 @@
 Reference solution for Test 1: duplicate vendor invoices.
 
 Follows the eight rules of the Test 1 prompt exactly, prints the count after
-each step and writes duplicates.csv. Run:  python tests/01_duplicate_invoices/solution.py INPUTS
+each step and writes reference_duplicates.xlsx (sheets Summary and Details). Run:  python tests/01_duplicate_invoices/solution.py INPUTS
 """
 import sys, os, re
 import pandas as pd
@@ -15,7 +15,7 @@ bkpf["BLDAT"] = pd.to_datetime(bkpf["BLDAT"])
 K = ["BUKRS", "BELNR", "GJAHR"]
 
 # Step 1: vendor lines of invoice document types KR and RE
-v = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART", "BLDAT", "XBLNR", "WAERS", "STBLG"]], on=K)
+v = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART", "BLDAT", "CPUDT", "USNAM", "XBLNR", "WAERS", "STBLG"]], on=K)
 v = v[v.BLART.isin(["KR", "RE"])].copy()
 print("Step 1  vendor invoice lines (KR, RE):", len(v))
 
@@ -99,4 +99,57 @@ inv = [((r.LIFNR_x, r.BUKRS_x) in noflag) or ((r.LIFNR_y, r.BUKRS_y) in noflag) 
 print(f"Step 8  active vendor records without duplicate check flag: {len(noflag)} of {len(act)} = {share:.1%};"
       f" paid pairs involving one: {sum(inv)}")
 
-p.sort_values(["PAID_TWICE", "WRBTR"], ascending=[False, False]).to_csv("duplicates.csv", index=False)
+# Output: one case per group of matching invoices (pairs linked through shared invoices)
+parent = {}
+def root(x):
+    while parent.setdefault(x, x) != x:
+        x = parent[x]
+    return x
+for r in p.itertuples():
+    parent[root((r.BUKRS_y, r.BELNR_y))] = root((r.BUKRS_x, r.BELNR_x))
+keys = sorted(parent)
+det = v.set_index(["BUKRS", "BELNR"]).loc[keys].reset_index()
+det["GROUP"] = [root(k) for k in keys]
+det = det.merge(lfa1[["LIFNR", "NAME1"]], on="LIFNR", how="left")
+det = det.merge(lfb1[["LIFNR", "BUKRS", "REPRF"]], on=["LIFNR", "BUKRS"], how="left")
+ptype = bkpf.set_index(["BUKRS", "BELNR"]).BLART.to_dict()
+det["PAYMENT_TYPE"] = [ptype.get((b, a), "") if a else "" for b, a in zip(det.BUKRS, det.AUGBL)]
+det["PAID"] = det.PAYMENT_TYPE.isin(["KZ", "ZP"])
+cases = det.groupby("GROUP").agg(BUKRS=("BUKRS", "first"), VENDORS=("LIFNR", lambda x: ", ".join(sorted(set(x)))),
+                                  NAMES=("NAME1", lambda x: ", ".join(sorted(set(x)))), REFERENCE=("REF", "first"),
+                                  AMOUNT=("WRBTR", "first"), CURRENCY=("WAERS", "first"),
+                                  INVOICES=("BELNR", "size"), PAID=("PAID", "sum")).reset_index()
+cases["EXCESS_PAID"] = (cases.PAID - 1).clip(lower=0) * cases.AMOUNT
+cases["STATUS"] = cases.PAID.map(lambda n: "Paid more than once" if n >= 2 else "Not paid twice")
+cases = cases.sort_values(["EXCESS_PAID", "AMOUNT"], ascending=False).reset_index(drop=True)
+cases["CASE"] = cases.index + 1
+det["CASE"] = det.GROUP.map(dict(zip(cases.GROUP, cases.CASE)))
+det = det.sort_values(["CASE", "BLDAT", "BELNR"])
+det["BLDAT"] = det.BLDAT.dt.date
+det["CPUDT"] = pd.to_datetime(det.CPUDT).dt.date
+summary = cases[["CASE", "STATUS", "BUKRS", "VENDORS", "NAMES", "REFERENCE", "AMOUNT", "CURRENCY", "INVOICES", "PAID", "EXCESS_PAID"]]
+details = det[["CASE", "BUKRS", "LIFNR", "NAME1", "BELNR", "BLART", "BLDAT", "CPUDT", "USNAM", "XBLNR", "REF",
+               "WRBTR", "WAERS", "AUGBL", "PAYMENT_TYPE", "REPRF"]].rename(columns={"REF": "XBLNR_CLEANED"})
+print(f"Output  {len(summary)} cases with {len(details)} invoices; excess paid "
+      + ", ".join(f"{c} {x:,.2f}" for c, x in summary.groupby("CURRENCY").EXCESS_PAID.sum().items()))
+
+from openpyxl.styles import PatternFill, Font
+OUT = "reference_duplicates.xlsx"
+with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
+    summary.to_excel(xl, sheet_name="Summary", index=False)
+    details.to_excel(xl, sheet_name="Details", index=False)
+    shade = PatternFill("solid", start_color="F3E6DF")
+    for name, df in (("Summary", summary), ("Details", details)):
+        ws = xl.sheets[name]
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+        for cell in ws[1]:
+            cell.font = Font(bold=True)
+        for i, col in enumerate(df.columns, 1):
+            width = max(len(str(col)), *(len(str(x)) for x in df[col])) + 2
+            ws.column_dimensions[ws.cell(1, i).column_letter].width = min(width, 45)
+        for row, case in enumerate(df.CASE, 2):
+            if case % 2 == 0:
+                for cell in ws[row]:
+                    cell.fill = shade
+print("Saved", OUT)

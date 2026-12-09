@@ -22,10 +22,15 @@ Click the button to run this test with AI in your browser. Nothing to install, a
 |---|---|
 | Naive exact match pairs (what a simple comparison shows) | 412 |
 | Duplicate pairs after all rules | 31 |
+| Cases (groups of matching invoices) | 29 |
 | Pairs paid twice | 24 |
 | Excess paid | EUR 186,400.00 |
 | Active vendor records without REPRF | 38.1% |
 | Paid pairs involving such a vendor | 19 |
+
+## The result file
+
+The script saves duplicates.xlsx with two sheets. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field.
 
 ## Files in this folder
 
