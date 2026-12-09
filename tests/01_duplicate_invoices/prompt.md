@@ -1,4 +1,4 @@
-# Prompt for Test 1: duplicate vendor invoices
+# Prompt for Test 1: Duplicate vendor invoices
 
 Copy everything between the lines into your AI assistant (Gemini in Colab, ChatGPT, Copilot). Practice data only: never paste your company's data into a public AI tool.
 

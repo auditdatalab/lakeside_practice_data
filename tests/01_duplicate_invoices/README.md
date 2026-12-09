@@ -1,4 +1,4 @@
-# Test 1: duplicate vendor invoices
+# Test 1: Duplicate vendor invoices
 
 **The question:** which supplier invoices were paid twice, and why did SAP's own duplicate check not stop them?
 
