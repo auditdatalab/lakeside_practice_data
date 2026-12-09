@@ -1,35 +1,68 @@
-# Analytics with AI: audit tests on practice SAP data
+# Test 1: Duplicate vendor invoices
 
-**By [Audit Data Lab](https://auditdatalab.com).** You don't need to code. You need to know the right questions, and how to check the answers.
+**The question:** which supplier invoices were paid twice, and why did SAP's own duplicate check not stop them?
 
-Every two weeks Audit Data Lab publishes one audit test, done in your browser in Google Colab, with nothing to install.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/tests/01_duplicate_invoices/notebook.ipynb)
 
-**What you'll learn**
-* Get the data the way you would from SAP
-* Let AI write a working audit test from a precise prompt
-* Run it and reproduce real exceptions
-* Watch the AI make mistakes, push back, and get it to fix them
-* Check the result as you would in real life
-* Keep the prompt, script and result as an audit trail you can rerun
+Click the button to run this test with AI in your browser. Nothing to install, and you do not need to code.
 
-The data is invented: one fictional manufacturer, Lakeside Components Group, with SAP style tables for fiscal year 2025 and planted findings hidden among harmless look alikes.
+## The five steps
 
-## The tests
+| Step | Where |
+|---|---|
+| 1. Question | Above, and in the newsletter: why the standard check misses these cases |
+| 2. Prompt | [prompt.md](prompt.md): the exact instructions you give the AI |
+| 3. Script | The AI writes it for you in the [notebook](notebook.ipynb) |
+| 4. Check | The notebook compares the AI's result with the answer key |
+| 5. Finding | The observation write up and the management pushback come with the newsletter at [auditdatalab.com](https://auditdatalab.com) |
 
-| Test | The audit question | Run it with AI |
-|---|---|---|
-| [Test 1: Duplicate vendor invoices](tests/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/tests/01_duplicate_invoices/notebook.ipynb) |
+## The numbers you should get
 
-Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation write up for each test comes with the newsletter: free at **[auditdatalab.com](https://auditdatalab.com)**.
+| Check | Expected |
+|---|---|
+| Rows read from BKPF and BSEG | 55,521 and 165,440 |
+| Naive exact match pairs (what a simple comparison shows) | 412 |
+| Duplicate pairs after all rules | 31 |
+| Cases (groups of matching invoices) | 29 |
+| Pairs paid twice | 24 |
+| Excess paid | EUR 186,400.00 |
+| Active vendor records without REPRF | 38.1% |
+| Paid pairs involving such a vendor | 19 |
 
-> Practice data only. Never paste your company's data into a public AI tool; follow your organisation's AI policy.
+## The result file
 
-## Teachers, students and people who code
+The script saves duplicates.xlsx with two sheets. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field.
 
-The dataset is free to use in classes and training. You can also open the tables in Excel or an audit tool, run the tests in Python or DuckDB, or rebuild the data from its fixed seed: see **[USING_THE_DATA.md](USING_THE_DATA.md)**. Table and field descriptions are in **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)**, expected results in **[ANSWER_KEY](ANSWER_KEY/)**.
+## Files in this folder
 
-## Licence
+| File | Content |
+|---|---|
+| README.md | This page |
+| prompt.md | The prompt, word for word as in the newsletter |
+| notebook.ipynb | The Colab notebook for this test: prompt, AI run, what went wrong, check |
+| solution.py | Reference solution in Python, if your numbers differ and you want to see where |
+| solution.sql | The same reference solution in DuckDB SQL |
 
-Data and documentation: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT (see LICENSE). Please credit "Lakeside practice data by Audit Data Lab" when you use it in training material.
+Run the reference solution on your own computer, from the dataset folder: `python tests/01_duplicate_invoices/solution.py INPUTS` or `duckdb < tests/01_duplicate_invoices/solution.sql`
 
-*Educational material, not professional advice for any specific organisation.*
+## On your own SAP
+
+To run the same test at work, extract these tables from SAP (for example with SE16N, filtered on your company codes and fiscal year) and save them as text files:
+
+| Table | Fields used |
+|---|---|
+| BKPF | BUKRS, BELNR, GJAHR, BLART, BLDAT, CPUDT, USNAM, XBLNR, WAERS, STBLG |
+| BSEG | BUKRS, BELNR, GJAHR, KOART, LIFNR, SHKZG, WRBTR, AUGBL |
+| LFA1 | LIFNR, NAME1, STCD1, SPERR, LOEVM |
+| LFB1 | LIFNR, BUKRS, REPRF, SPERR |
+| LFBK | LIFNR, BANKS, BANKL, BANKN |
+
+**Expect more work on real data.** Lakeside is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
+
+Run the AI's script where your organisation allows company data. Never paste company data into a public AI tool.
+
+## Challenge
+
+In the practice dataset, one invoice was paid three times, not twice. Can you find it? Try first, then check the answer key (case A01_01).
+
+Practice data only. Never paste your company's data into a public AI tool.

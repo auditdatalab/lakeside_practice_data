@@ -1,6 +1,6 @@
 # Prompt for Test 1: Duplicate vendor invoices
 
-Copy everything between the lines into your AI assistant (Gemini in Colab, ChatGPT, Copilot). Practice data only: never paste your company's data into a public AI tool.
+Copy everything between the lines into your AI assistant (Gemini in Colab, ChatGPT, Claude, Copilot). Practice data only: never paste your company's data into a public AI tool.
 
 ***
 
@@ -13,7 +13,7 @@ Write a Python script (pandas) for Google Colab. The CSV files are in the folder
 6. A pair is a duplicate if supplier key, WRBTR, WAERS and cleaned XBLNR are equal and the BKPF BLDAT dates are at most 90 days apart.
 7. Mark a pair as paid twice when both lines have a clearing document (AUGBL) whose BKPF document type is a payment (KZ or ZP). Sort paid pairs first. Calculate the excess paid per group of matching invoices, as (number of paid invoices minus 1) times the amount, not per pair.
 8. Separately, report the share of active vendor records in LFB1 where REPRF is empty, and how many paid pairs involve such a vendor. Active means LFB1.SPERR is empty, and in LFA1 both SPERR and LOEVM are empty (LFB1 has no LOEVM column).
-Print the number of pairs after each step. Then save duplicates.xlsx with two sheets. Summary: one row per case, where a case is a group of matching invoices (a case can have more than two invoices); show the vendors, cleaned reference, amount, currency, number of invoices, number paid and excess paid, largest excess first. Details: one row per invoice, with the invoices of each case directly below each other, showing case number, BUKRS, LIFNR, vendor name (LFA1 NAME1), BELNR, BLART, BLDAT, CPUDT, USNAM, XBLNR as stored, cleaned XBLNR, WRBTR, WAERS, AUGBL, the document type of AUGBL and LFB1 REPRF. In both sheets make the header row bold white text on terracotta (#C4613A), freeze it, add filters, and shade every other case in light peach (#F3E6DF) so the cases are easy to tell apart.
+Print the number of rows read from each file, and the number of pairs after each step. Then save duplicates.xlsx with two sheets. Summary: one row per case, where a case is a group of matching invoices (a case can have more than two invoices); show the vendors, cleaned reference, amount, currency, number of invoices, number paid and excess paid, largest excess first. Details: one row per invoice, with the invoices of each case directly below each other, showing case number, BUKRS, LIFNR, vendor name (LFA1 NAME1), BELNR, BLART, BLDAT, CPUDT, USNAM, XBLNR as stored, cleaned XBLNR, WRBTR, WAERS, AUGBL, the document type of AUGBL and LFB1 REPRF. In both sheets make the header row bold white text on terracotta (#C4613A), freeze it, add filters, and shade every other case in light peach (#F3E6DF) so the cases are easy to tell apart.
 
 ***
 
@@ -21,6 +21,7 @@ Print the number of pairs after each step. Then save duplicates.xlsx with two sh
 
 | Check | Expected |
 |---|---|
+| Rows read from BKPF and BSEG | 55,521 and 165,440 |
 | Duplicate pairs after all rules | 31 |
 | Cases (groups of matching invoices) in the Summary sheet | 29 |
 | Pairs paid twice | 24 |

@@ -10,6 +10,7 @@ import pandas as pd
 IN = sys.argv[1] if len(sys.argv) > 1 else "INPUTS"
 rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
+print("Read    rows per file: " + ", ".join(f"{n} {len(d):,}" for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk])))
 bseg["WRBTR"] = bseg["WRBTR"].astype(float)
 bkpf["BLDAT"] = pd.to_datetime(bkpf["BLDAT"])
 K = ["BUKRS", "BELNR", "GJAHR"]
