@@ -20,7 +20,7 @@ The dataset is rebuilt from a fixed random seed, so these numbers are the same o
 
 ## Test 1 in detail: Duplicate vendor invoices
 
-Results of the Test 1 prompt (reference solution: tests/01_duplicate_invoices/solution.py, or solution.sql for DuckDB):
+Results of the Test 1 prompt (reference solution: tests/01_duplicate_invoices/solution.py):
 
 | Step | Result |
 |---|---|
