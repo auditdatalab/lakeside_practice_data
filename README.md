@@ -2,7 +2,15 @@
 
 **By [Audit Data Lab](https://auditdatalab.com).** You don't need to code. You need to know the right questions, and how to check the answers.
 
-Every two weeks Audit Data Lab publishes one audit test. You give the AI a precise prompt, it writes the code, and a notebook checks its answer against an answer key. You see where the AI goes wrong, how it fixes itself, and you end up with a script you can run again. Everything runs in your browser in Google Colab: nothing to install.
+Every two weeks Audit Data Lab publishes one audit test, done in your browser in Google Colab, with nothing to install.
+
+**What you'll learn**
+* Get the data the way you would from SAP
+* Let AI write a working audit test from a precise prompt
+* Run it and reproduce real exceptions
+* Watch the AI make mistakes, push back, and get it to fix them
+* Check the result as you would in real life
+* Keep the prompt, script and result as an audit trail you can rerun
 
 The data is invented: one fictional manufacturer, Lakeside Components Group, with SAP style tables for fiscal year 2025 and planted findings hidden among harmless look alikes.
 
@@ -18,7 +26,7 @@ Click the button, sign in with any Google account, and follow the notebook from 
 
 ## Teachers, students and people who code
 
-The dataset is free to use in classes and training. You can also open the tables in Excel or an audit tool, run the tests in Python or DuckDB, or rebuild the data from its fixed seed: see **[USING_THE_DATA.md](USING_THE_DATA.md)**. Table and field descriptions are in **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)**, expected results in **[ANSWER_KEY](ANSWER_KEY/)**.
+The dataset is free to use in classes and training. You can also open the tables in Excel or an audit tool, run the tests in Python on your own computer, or rebuild the data from its fixed seed: see **[USING_THE_DATA.md](USING_THE_DATA.md)**. Table and field descriptions are in **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)**, expected results in **[ANSWER_KEY](ANSWER_KEY/)**.
 
 ## Licence
 

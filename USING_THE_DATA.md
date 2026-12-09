@@ -9,24 +9,23 @@ Most people use the Colab notebooks linked on the [front page](README.md). This 
 3. Import them as text. In Excel: Data, From Text/CSV, Transform Data, select all columns, set the data type to **Text**, then change only amount columns (WRBTR, DMBTR) to decimal numbers. Opening a CSV by double click removes the leading zeros from vendor and document numbers, and joins will fail.
 4. Read **DATA_DICTIONARY.md** for the meaning of every table and field, and the folder of each test for its rules and expected numbers.
 
-## Python or DuckDB on your own computer
+## Python on your own computer
 
 Run these in a terminal inside the unzipped folder:
 
 ```
 python tests/01_duplicate_invoices/solution.py INPUTS
-duckdb < tests/01_duplicate_invoices/solution.sql
 python generator/generate.py my_copy
 python generator/check_all.py .
 ```
 
-The first runs the Test 1 reference solution in Python (needs pandas), the second the same test in DuckDB, the third rebuilds the whole dataset from its fixed seed (standard Python only, identical result every time), the fourth checks every planted finding against the answer key.
+The first runs the Test 1 reference solution in Python (needs pandas), the second rebuilds the whole dataset from its fixed seed (standard Python only, identical result every time), the third checks every planted finding against the answer key.
 
 ## What is inside
 
 | Folder or file | Content |
 |---|---|
-| tests | One folder per test: README, prompt, Colab notebook, reference solution in Python and SQL |
+| tests | One folder per test: README, prompt, Colab notebook, reference solution in Python |
 | INPUTS | 23 tables as CSV: T001, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
 | DATA_DICTIONARY.md | Plain English description of every table and field. Paste it into your AI assistant together with your question |
 | ANSWER_KEY | Every planted case by document number and the expected result of each test. Try first, then look |
