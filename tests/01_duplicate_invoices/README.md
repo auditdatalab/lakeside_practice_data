@@ -41,9 +41,8 @@ The script saves duplicates.xlsx with two sheets. **Summary** has one row per ca
 | prompt.md | The prompt, word for word as in the newsletter |
 | notebook.ipynb | The Colab notebook for this test: prompt, AI run, what went wrong, check |
 | solution.py | Reference solution in Python, if your numbers differ and you want to see where |
-| solution.sql | The same reference solution in DuckDB SQL |
 
-Run the reference solution on your own computer, from the dataset folder: `python tests/01_duplicate_invoices/solution.py INPUTS` or `duckdb < tests/01_duplicate_invoices/solution.sql`
+Run the reference solution on your own computer, from the dataset folder: `python tests/01_duplicate_invoices/solution.py INPUTS`
 
 ## On your own SAP
 
