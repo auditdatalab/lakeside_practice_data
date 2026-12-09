@@ -2,7 +2,7 @@
 Audit Data Lab practice dataset generator.
 
 Builds the fictional "Lakeside Components Group" SAP style extract for fiscal
-year 2025, with planted audit issues and a separate answer key.
+year 2025, with planted audit findings and a separate answer key.
 
 Everything here is invented. Table and field names follow SAP's public
 documentation. No real company, person or employer data is used.
@@ -294,7 +294,7 @@ def key(test, case, verdict, detail, doc=None, lifnr="", pernr="", bukrs="", rol
     KEY.append(dict(TEST=test, CASE=case, VERDICT=verdict, ROLE=role, doc=doc, BUKRS=bukrs, LIFNR=lifnr,
                     PERNR=pernr, DETAIL=detail))
 
-# planted master data issues -------------------------------------------------
+# planted master data findings -------------------------------------------------
 # A5: vendor shares bank account with an employee (4 real), employee vendors (6 legitimate)
 emp_pool = [e for e in employees]
 R.shuffle(emp_pool)
@@ -559,7 +559,7 @@ for l in seasonal:
         "Seasonal maintenance vendor: no postings until autumn, but no bank change and normal PO invoices", lifnr=l,
         bukrs=vendors[l]["home"])
 
-# ================================================================ planted transaction issues
+# ================================================================ planted transaction findings
 # ---------------------------------------------------------------- A03: invoices clustered under the approval limit
 thr_vendor = add_vendor("1000", "consulting", erdat=D(2022, 5, 17), zterm="Z014")
 for k in range(46):
@@ -666,7 +666,7 @@ for l in perm_changed:
         f"Permanent bank change on {when}; later payments go to the new account, which is the current LFBK record",
         lifnr=l, bukrs=bk)
 
-# ---------------------------------------------------------------- A01: duplicate invoices (the issue 1 case)
+# ---------------------------------------------------------------- A01: duplicate invoices (the Test 1 case)
 dup_docs = []    # (case, role, doc)
 def dup_pair(case, l1, l2, ref1, ref2, amount, mech, bk="1000", tcodes=("FB60", "FB60"), same_bldat=False,
              outcome="paid", d_first=None, third=None, src=None):
