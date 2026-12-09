@@ -46,17 +46,19 @@ Run the reference solution on your own computer, from the dataset folder: `pytho
 
 ## On your own SAP
 
-To run the same test at work you need five tables, for example from SE16N (filter on your company codes and fiscal year):
+To run the same test at work, extract these tables from SAP (for example with SE16N, filtered on your company codes and fiscal year) and save them as text files:
 
 | Table | Fields used |
 |---|---|
-| BKPF | BUKRS, BELNR, GJAHR, BLART, BLDAT, XBLNR, WAERS, STBLG |
+| BKPF | BUKRS, BELNR, GJAHR, BLART, BLDAT, CPUDT, USNAM, XBLNR, WAERS, STBLG |
 | BSEG | BUKRS, BELNR, GJAHR, KOART, LIFNR, SHKZG, WRBTR, AUGBL |
-| LFA1 | LIFNR, STCD1, SPERR, LOEVM |
+| LFA1 | LIFNR, NAME1, STCD1, SPERR, LOEVM |
 | LFB1 | LIFNR, BUKRS, REPRF, SPERR |
 | LFBK | LIFNR, BANKS, BANKL, BANKN |
 
-Real data has its own surprises (document types, date formats, very large BSEG tables). Only use an AI tool your organisation has approved for company data.
+**Expect more work on real data.** Lakeside is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
+
+Run the AI's script where your organisation allows company data. Never paste company data into a public AI tool.
 
 ## Challenge
 
