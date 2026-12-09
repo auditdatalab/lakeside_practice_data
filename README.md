@@ -10,7 +10,7 @@ The data is invented: one fictional manufacturer, Lakeside Components Group, wit
 
 | Test | The audit question | Run it with AI |
 |---|---|---|
-| [Test 1: duplicate vendor invoices](tests/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/tests/01_duplicate_invoices/notebook.ipynb) |
+| [Test 1: Duplicate vendor invoices](tests/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/tests/01_duplicate_invoices/notebook.ipynb) |
 
 Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation write up for each test comes with the newsletter: free at **[auditdatalab.com](https://auditdatalab.com)**.
 
