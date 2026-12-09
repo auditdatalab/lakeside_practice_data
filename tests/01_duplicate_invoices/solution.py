@@ -144,7 +144,8 @@ with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = ws.dimensions
         for cell in ws[1]:
-            cell.font = Font(bold=True)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", start_color="C4613A")
         for i, col in enumerate(df.columns, 1):
             width = max(len(str(col)), *(len(str(x)) for x in df[col])) + 2
             ws.column_dimensions[ws.cell(1, i).column_letter].width = min(width, 45)
