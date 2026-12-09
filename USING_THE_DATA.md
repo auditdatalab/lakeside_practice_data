@@ -7,25 +7,25 @@ Most people use the Colab notebooks linked on the [front page](README.md). This 
 1. Download the whole dataset as one zip file: **[Download](https://github.com/auditdatalab/lakeside_practice_data/archive/refs/heads/main.zip)** (or on the repository page: Code, Download ZIP). Unzip it.
 2. The tables are in the **INPUTS** folder as CSV files.
 3. Import them as text. In Excel: Data, From Text/CSV, Transform Data, select all columns, set the data type to **Text**, then change only amount columns (WRBTR, DMBTR) to decimal numbers. Opening a CSV by double click removes the leading zeros from vendor and document numbers, and joins will fail.
-4. Read **DATA_DICTIONARY.md** for the meaning of every table and field, and the folder of each test for its rules and expected numbers.
+4. Read **DATA_DICTIONARY.md** for the meaning of every table and field, and the folder of each lab for its rules and expected numbers.
 
 ## Python on your own computer
 
 Run these in a terminal inside the unzipped folder:
 
 ```
-python tests/01_duplicate_invoices/solution.py INPUTS
+python labs/01_duplicate_invoices/solution.py INPUTS
 python generator/generate.py my_copy
 python generator/check_all.py .
 ```
 
-The first runs the Test 1 reference solution in Python (needs pandas), the second rebuilds the whole dataset from its fixed seed (standard Python only, identical result every time), the third checks every planted finding against the answer key.
+The first runs the Lab 1 reference solution in Python (needs pandas), the second rebuilds the whole dataset from its fixed seed (standard Python only, identical result every time), the third checks every planted finding against the answer key.
 
 ## What is inside
 
 | Folder or file | Content |
 |---|---|
-| tests | One folder per test: README, prompt, Colab notebook, reference solution in Python |
+| labs | One folder per lab: README, prompt, Colab notebook, reference solution in Python |
 | INPUTS | 23 tables as CSV: T001, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
 | DATA_DICTIONARY.md | Plain English description of every table and field. Paste it into your AI assistant together with your question |
 | ANSWER_KEY | Every planted case by document number and the expected result of each test. Try first, then look |

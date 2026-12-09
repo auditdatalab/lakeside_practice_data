@@ -666,7 +666,7 @@ for l in perm_changed:
         f"Permanent bank change on {when}; later payments go to the new account, which is the current LFBK record",
         lifnr=l, bukrs=bk)
 
-# ---------------------------------------------------------------- A01: duplicate invoices (the Test 1 case)
+# ---------------------------------------------------------------- A01: duplicate invoices (the Lab 1 case)
 dup_docs = []    # (case, role, doc)
 def dup_pair(case, l1, l2, ref1, ref2, amount, mech, bk="1000", tcodes=("FB60", "FB60"), same_bldat=False,
              outcome="paid", d_first=None, third=None, src=None):

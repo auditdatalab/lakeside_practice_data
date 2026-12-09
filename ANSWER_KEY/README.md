@@ -18,9 +18,9 @@ The dataset is rebuilt from a fixed random seed, so these numbers are the same o
 | A08 Dormant vendor reactivated with a bank change | 3 vendors: no postings until autumn 2025, bank change, then a large invoice paid within days by manual payment | 3 seasonal vendors without a bank change; 25 bank changes on active vendors | 3 vendors with a first posting from September and a bank change |
 | A09 Vendor created and invoiced by the same user | 20 invoices, 3 vendors created in 2025 by AP clerk TNOWAK | none | 20 |
 
-## Test 1 in detail: Duplicate vendor invoices
+## Lab 1 in detail: Duplicate vendor invoices
 
-Results of the Test 1 prompt (reference solution: tests/01_duplicate_invoices/solution.py):
+Results of the Lab 1 prompt (reference solution: labs/01_duplicate_invoices/solution.py):
 
 | Step | Result |
 |---|---|
