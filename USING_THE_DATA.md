@@ -4,7 +4,7 @@ Most people use the Colab notebooks linked on the [front page](README.md). This 
 
 ## Excel, Power BI or an audit tool (IDEA, Arbutus, ACL)
 
-1. Download **[lakeside_practice_data.zip](../../releases/latest/download/lakeside_practice_data.zip)** and unzip it.
+1. Download the whole dataset as one zip file: **[Download](https://github.com/auditdatalab/lakeside_practice_data/archive/refs/heads/main.zip)** (or on the repository page: Code, Download ZIP). Unzip it.
 2. The tables are in the **INPUTS** folder as CSV files.
 3. Import them as text. In Excel: Data, From Text/CSV, Transform Data, select all columns, set the data type to **Text**, then change only amount columns (WRBTR, DMBTR) to decimal numbers. Opening a CSV by double click removes the leading zeros from vendor and document numbers, and joins will fail.
 4. Read **DATA_DICTIONARY.md** for the meaning of every table and field, and the folder of each test for its rules and expected numbers.
@@ -33,7 +33,7 @@ The first runs the Test 1 reference solution in Python (needs pandas), the secon
 | generator | The scripts that build the dataset and check every planted finding |
 | PROVENANCE.md | How and from what the dataset was made |
 | REALISM_NOTES.md | Where the data is simpler than a real SAP system |
-| RAW_SE16N (zip only) | The same tables as SE16N style text downloads, for practising data cleaning |
+| generator/make_raw.py | Creates the same tables as SE16N style text downloads, for practising data cleaning |
 
 Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,041 vendor invoices, 13,432 payments, 55,521 accounting documents with 165,440 lines, 400 employees, 1,500 fixed assets.
 

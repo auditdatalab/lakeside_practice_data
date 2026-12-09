@@ -46,7 +46,7 @@ Business rules that the tests rely on:
 * **Read every column as text first.** Key fields keep their SAP leading zeros (LIFNR 0000100622, BELNR 1900003663). If a tool converts them to numbers, joins break.
 * Amounts (WRBTR, DMBTR) are always positive. The sign is in SHKZG: S means debit, H means credit.
 * Empty means blank in SAP (for example STBLG empty means the document was not reversed).
-* Folder RAW_SE16N holds the same data as an SE16N style text download (pipes, title lines, dates as DD.MM.YYYY, amounts as 1.234,56, leading zeros removed). Use it to practise cleaning; use INPUTS for tests.
+* The script generator/make_raw.py creates a folder RAW_SE16N with the same data as an SE16N style text download: pipes, title lines, dates as DD.MM.YYYY, amounts as 1.234,56, leading zeros removed. Run it in the dataset folder with python generator/make_raw.py . and use the result to practise cleaning; use INPUTS for tests.
 
 ## How the tables join
 
