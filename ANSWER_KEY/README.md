@@ -2,7 +2,7 @@
 
 Try the tests first. The full list of planted cases, by document number, is in answer_key.csv in this folder. Each row has TEST, CASE, VERDICT (REAL for a true finding, NOISE for a legitimate look alike), ROLE, BUKRS, BELNR, LIFNR, PERNR, XBLNR, AMOUNT and a plain English DETAIL.
 
-The dataset is rebuilt from a fixed random seed, so these numbers are the same on every machine. The script reference_tests/check_all.py reproduces every count below.
+The dataset is rebuilt from a fixed random seed, so these numbers are the same on every machine. The script generator/check_all.py reproduces every count below.
 
 ## Expected results per test
 
@@ -20,7 +20,7 @@ The dataset is rebuilt from a fixed random seed, so these numbers are the same o
 
 ## Issue 1 in detail: duplicate vendor invoices
 
-Results of the issue 1 prompt (reference script: reference_tests/duplicate_invoices.py, or duplicate_invoices.sql for DuckDB):
+Results of the issue 1 prompt (reference solution: issues/01_duplicate_invoices/solution.py, or solution.sql for DuckDB):
 
 | Step | Result |
 |---|---|
