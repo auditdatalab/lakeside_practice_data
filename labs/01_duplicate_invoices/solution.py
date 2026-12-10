@@ -1,5 +1,5 @@
 """
-Reference solution for Lab 1: duplicate vendor invoices.
+Reference solution for Lab 1: duplicate vendor invoices SAP did not catch.
 
 Follows the eight rules of the Lab 1 prompt exactly, prints the count after
 each step and writes reference_duplicates.xlsx (sheets Summary and Details). Run:  python labs/01_duplicate_invoices/solution.py INPUTS

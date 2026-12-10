@@ -1,4 +1,4 @@
-# Prompt for Lab 1: Duplicate vendor invoices
+# Prompt for Lab 1: Duplicate vendor invoices SAP did not catch
 
 Copy everything between the lines into your AI assistant (Gemini in Colab, ChatGPT, Claude, Copilot). Practice data only: never paste your company's data into a public AI tool.
 

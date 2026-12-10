@@ -5,7 +5,7 @@
 Every two weeks Audit Data Lab publishes one lab: one audit test, done in your browser in Google Colab, with nothing to install.
 
 **What you'll learn**
-* Get the data the way you would from SAP
+* Work with ready SAP style tables, as if you had just downloaded them
 * Let AI write a working audit test from a precise prompt
 * Run it and reproduce real exceptions
 * Use AI as the engine of your analytics, steer it around its traps, and walk away with solutions that work
@@ -18,7 +18,7 @@ The data is invented: one fictional manufacturer, Lakeside Components Group, wit
 
 | Lab | The audit question | Run it with AI |
 |---|---|---|
-| [Lab 1: Duplicate vendor invoices](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
+| [Lab 1: Duplicate vendor invoices SAP did not catch](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
 
 Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation write up for each lab comes with the newsletter: free at **[auditdatalab.com](https://auditdatalab.com)**.
 

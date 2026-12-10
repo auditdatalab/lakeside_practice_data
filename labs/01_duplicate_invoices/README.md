@@ -1,4 +1,4 @@
-# Lab 1: Duplicate vendor invoices
+# Lab 1: Duplicate vendor invoices SAP did not catch
 
 **The question:** which supplier invoices were paid twice, and why did SAP's own duplicate check not stop them?
 
