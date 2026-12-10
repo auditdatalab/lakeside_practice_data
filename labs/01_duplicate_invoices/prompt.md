@@ -4,7 +4,7 @@ Copy everything between the lines into your AI assistant (Gemini in Colab, ChatG
 
 ***
 
-Write a Python script (pandas) for Google Colab. The CSV files are in the folder lakeside_practice_data/INPUTS/. Read every column as text, and convert only WRBTR to a number. The script reads BKPF.csv, BSEG.csv, LFA1.csv, LFB1.csv and LFBK.csv and finds duplicate vendor invoices with these exact rules:
+Write a Python script (pandas) for Google Colab. The CSV files are in the folder lakeside_practice_data/INPUTS/. Read every column as text, and convert only WRBTR to a number. Write the script yourself: do not run, import or copy any other script or file in this session, and read only these five CSV files. The script reads BKPF.csv, BSEG.csv, LFA1.csv, LFB1.csv and LFBK.csv and finds duplicate vendor invoices with these exact rules:
 1. Use BSEG lines with KOART = K and BKPF document types KR or RE only.
 2. Exclude reversed documents and reversal documents (BKPF field STBLG not empty).
 3. Exclude credit notes (SHKZG = S on the vendor line).
