@@ -20,18 +20,19 @@ Click the button to run this lab with AI in your browser. Nothing to install, an
 
 | Check | Expected |
 |---|---|
-| Rows read from BKPF and BSEG | 55,521 and 165,440 |
-| Naive exact match pairs (what a simple comparison shows) | 412 |
-| Duplicate pairs after all rules | 31 |
-| Cases (groups of matching invoices) | 29 |
-| Pairs paid twice | 24 |
-| Excess paid | EUR 186,400.00 |
+| Rows read from BKPF and BSEG | 55,524 and 165,449 |
+| Naive exact match pairs (what a simple comparison shows) | 440 |
+| Recurring charges | 9, of which 6 cleared and 3 with a month posted twice |
+| Duplicate pairs after all rules | 34 |
+| Cases (groups of matching invoices) | 32 |
+| Pairs paid twice | 26 |
+| Excess paid | EUR 197,100.90 |
 | Active vendor records without REPRF | 38.1% |
-| Paid pairs involving such a vendor | 19 |
+| Paid pairs involving such a vendor | 20 |
 
 ## The result file
 
-The script saves duplicates.xlsx with two sheets. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field.
+The script saves duplicates.xlsx with four sheets. **Reconciliation** accounts for every pair the naive test finds: each one is explained (reversal, credit note, recurring charge with one invoice per month) or reported, so nothing disappears without a reason. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each recurring charge with its months and the result of the rhythm check: the evidence for clearing it.
 
 ## Files in this folder
 

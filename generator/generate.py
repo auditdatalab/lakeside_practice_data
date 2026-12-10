@@ -867,10 +867,16 @@ for k in range(20):
         key("A01_DUPLICATE_INVOICE", c, "NOISE", "Reversed invoice, its reversal and the corrected posting", doc=x,
             lifnr=l, bukrs=bk, role=role)
 
-# generic or blank references at fixed monthly amounts (rent, leasing, cleaning)
+# recurring charges at fixed amounts (rent, leasing, service contracts). As in real life, most quote the same contract
+# number every month, some a generic word or nothing. Three of them have one month posted twice (A01_30 to A01_32).
 rent_vendors = [l for l, v in vendors.items() if v["cat"] in ("rent",) and not v.get("inactive")]
 GENERIC = [("RENT", 12), ("LEASE", 12), ("", 12), ("RENT", 12), ("SERVICE FEE", 4), ("MAINTENANCE", 4), ("CLEANING", 4),
            ("LEASE", 4), ("SERVICE FEE", 4)]
+CONTRACT_REF = {0: "MV 2019/0412", 1: "LV 2023 0817", 3: "Contract 77120", 4: "SV 88231", 6: "UMOWA 4410077"}
+SGTXT_RECUR = {0: "Monthly rent", 1: "Leasing instalment", 3: "Monthly rent", 4: "Service fee", 6: "Cleaning"}
+# (series, month posted twice, case, paid twice?)
+RECUR_DOUBLE = {1: (10, "A01_30", True), 4: (7, "A01_31", True), 3: (8, "A01_32", False)}
+recur_extra = []
 for k, (word, n) in enumerate(GENERIC):
     l = rent_vendors[k]
     bk = vendors[l]["home"]
@@ -879,12 +885,32 @@ for k, (word, n) in enumerate(GENERIC):
         g += R.randint(1, 99)
     c = ncase("G")
     months = range(1, 13) if n == 12 else (1, 4, 7, 10)
+    ref = CONTRACT_REF.get(k, word)
+    txt = SGTXT_RECUR.get(k) or ("Monthly rent" if "RENT" in word else "Leasing instalment" if "LEASE" in word or word == "" else word.title())
     for m in months:
         bl = D(2025, m, 1) if n == 12 else D(2025, m, R.randint(2, 6))
-        x = invoice(bk, l, "KR", bl, g, word, cpudt=next_workday(bl + dt.timedelta(days=R.randint(1, 5))),
-                    sgtxt=("Monthly rent" if "RENT" in word else "Leasing instalment" if "LEASE" in word or word == "" else word.title()))
-        key("A01_DUPLICATE_INVOICE", c, "NOISE", f"Recurring charge with generic reference '{word}' and fixed amount",
-            doc=x, lifnr=l, bukrs=bk, role="RECURRING")
+        x = invoice(bk, l, "KR", bl, g, ref, cpudt=next_workday(bl + dt.timedelta(days=R.randint(1, 5))), sgtxt=txt)
+        dbl = RECUR_DOUBLE.get(k)
+        if dbl and dbl[0] == m:
+            mech = (f"Recurring charge with fixed reference '{ref}': the instalment for {bl:%B} was entered twice, once from the "
+                    f"emailed PDF and once from the paper copy dated the day it arrived")
+            key("A01_DUPLICATE_INVOICE", dbl[1], "REAL", mech, doc=x, lifnr=l, bukrs=bk, role="ORIGINAL")
+            # the second posting draws from its own random stream, so the rest of the dataset stays unchanged
+            R_main, R = R, random.Random(SEED + 30 + k)
+            bl2 = bl + dt.timedelta(days=R.randint(5, 8))
+            usr2 = R.choice([u for u in USERS[bk]["ap"] if u != x["USNAM"]])
+            x2 = invoice(bk, l, "KR", bl2, g, ref, usnam=usr2, cpudt=next_workday(bl2 + ONE), sgtxt=txt)
+            R = R_main
+            x2["tags"].append("RECUR_DOUBLE")
+            x2["pay"] = "never"
+            if not dbl[2]:
+                x2["ZLSPR"] = "A"; x2["lines"][0]["ZLSPR"] = "A"
+            recur_extra.append((x, x2, dbl[2]))
+            key("A01_DUPLICATE_INVOICE", dbl[1], "REAL", mech, doc=x2, lifnr=l, bukrs=bk, role="DUPLICATE")
+        else:
+            detail = (f"Recurring charge with fixed reference '{ref}' and fixed amount, one invoice per period" if ref != word else
+                      f"Recurring charge with generic reference '{word}' and fixed amount, one invoice per period")
+            key("A01_DUPLICATE_INVOICE", c, "NOISE", detail, doc=x, lifnr=l, bukrs=bk, role="RECURRING")
 # rent with a proper invoice number each month (round amounts, no PO): noise for the round amount test
 for k, l in enumerate(rent_vendors[9:14]):
     bk = vendors[l]["home"]
@@ -1163,6 +1189,13 @@ for d0 in docs:
         rd = next_workday(max(due(d0) - dt.timedelta(days=3), d0["CPUDT"] + ONE))
         d0["disc"] = 0
     pay_groups[(d0["BUKRS"], d0["LIFNR"], rd, manual)].append(d0)
+
+# recurring charges posted twice: the second posting is paid in the same payment run as the first (or blocked)
+for x, x2, paid in recur_extra:
+    if paid:
+        k = next(k for k, items in pay_groups.items() if any(i is x for i in items))
+        x2["pay"] = "auto"
+        pay_groups[k].append(x2)
 
 # credit memos are offset in the vendor's next payment run after their date
 credits = [d0 for d0 in docs if d0["kind"] == "inv" and d0["credit"] and not d0.get("cn_partner")]

@@ -144,7 +144,7 @@ GJAHR, MONAT, CLOSE_DATE: the date finance closed each period, as you would get 
 2. Amounts are positive; use SHKZG for the sign.
 3. A reversed invoice, its reversal and the corrected posting share reference and amount. Exclude documents with STBLG filled.
 4. Credit notes can be KG documents or RE documents with SHKZG S on the vendor line.
-5. Rent and leasing invoices often carry a generic reference (RENT, LEASE, SERVICE FEE) or none at all, at the same amount every month.
+5. Rent, leasing and service contract invoices arrive at the same amount every month or quarter. Most quote the same contract number every time; some carry a generic reference (RENT, LEASE, SERVICE FEE) or none at all.
 6. Down payments (UMSKZ A, document type KZ) are cleared against the final invoice with a clearing document (AB), not paid twice.
 7. "Cleared" can mean paid, offset by a credit note, or reversed. Look up the clearing document type.
 8. Year end adjustments in period 13 are entered in January and February 2026. That is allowed until the period 13 close.

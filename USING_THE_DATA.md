@@ -34,7 +34,7 @@ The first runs the Lab 1 reference solution in Python (needs pandas), the second
 | REALISM_NOTES.md | Where the data is simpler than a real SAP system |
 | generator/make_raw.py | Creates the same tables as SE16N style text downloads, for practising data cleaning |
 
-Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,041 vendor invoices, 13,432 payments, 55,521 accounting documents with 165,440 lines, 400 employees, 1,500 fixed assets.
+Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,044 vendor invoices, 13,432 payments, 55,524 accounting documents with 165,449 lines, 400 employees, 1,500 fixed assets.
 
 ## The hidden findings
 
