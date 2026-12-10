@@ -76,7 +76,8 @@ rp = ex.merge(ex, on=G + ["MONTH"])
 rp = rp[(rp.BUKRS_x + rp.BELNR_x) < (rp.BUKRS_y + rp.BELNR_y)].copy()
 rp["TYPE"] = "Recurring charge posted twice"
 print(f"Step 6  recurring charges: {rec.groupby(G).ngroups} series with {len(rec)} invoices;"
-      f" cleared {int((rec.IN_MONTH == 1).sum())}, exceptions {len(ex)} invoices = {len(rp)} pairs")
+      f" {int((rec.IN_MONTH == 1).sum())} invoices in months with one invoice (cleared),"
+      f" {len(ex)} invoices in months posted twice = {len(rp)} pairs")
 
 # Step 7: pairs with same supplier, amount, currency and cleaned reference (empty matches empty), invoice dates within 90 days
 p = v.merge(v, on=["SUPPLIER", "WRBTR", "WAERS", "REF"])
@@ -206,6 +207,22 @@ recur["CASE"] = recur.index + 1
 recur = recur[["CASE", "RESULT", "BUKRS", "VENDORS", "NAMES", "XBLNR", "REF", "WRBTR", "WAERS", "FIRST_MONTH", "LAST_MONTH",
                "MONTHS", "INVOICES", "MONTHS_POSTED_TWICE"]].rename(columns={"REF": "XBLNR_CLEANED"})
 print(f"        recurring charges: {len(recur)}, of which cleared: {int((recur.MONTHS_POSTED_TWICE == 0).sum())}")
+
+# The same checks, in the same order and words as the table in the notebook and in prompt.md
+exc = summary[summary.EXCESS_PAID > 0].groupby("CURRENCY").EXCESS_PAID.sum()
+n_clear = int((recur.MONTHS_POSTED_TWICE == 0).sum())
+checks = [("Rows read from BKPF and BSEG", f"{len(bkpf):,} and {len(bseg):,}"),
+          ("Naive test: exact match pairs", f"{len(n1):,}"),
+          ("Recurring charges", f"{len(recur)}, of which {n_clear} cleared and {len(recur) - n_clear} with a month posted twice"),
+          ("Duplicate pairs after all rules", f"{len(p):,}"),
+          ("Cases in the Summary sheet", f"{len(summary):,}"),
+          ("Pairs paid twice", f"{len(paid):,}"),
+          ("Excess paid", ", ".join(f"{c} {x:,.2f}" for c, x in exc.items())),
+          ("Active vendor records without REPRF", f"{share:.1%}"),
+          ("Paid pairs involving such a vendor", f"{sum(inv)}")]
+print("\nCheck your result: the reference solution gives")
+for name, val in checks:
+    print(f"  {name:<40} {val}")
 
 from openpyxl.styles import PatternFill, Font
 OUT = "reference_duplicates.xlsx"
