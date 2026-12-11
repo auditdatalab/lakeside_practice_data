@@ -1,6 +1,6 @@
 # Analytics with AI: audit analytics labs on practice SAP data
 
-**By [Audit Data Lab](https://auditdatalab.com).** You don't need to code. You need to know the right questions, and how to check the answers.
+**By [Audit Data Lab](https://auditdatalab.com).** Every test is built with AI and checked by an auditor against an answer key. You get the checked result in one click. You don't need to code. You need to know the right questions, and how to check the answers.
 
 Every two weeks Audit Data Lab publishes one lab: one audit test, done in your browser in Google Colab, with nothing to install.
 
@@ -16,7 +16,7 @@ The data is invented: one fictional manufacturer, Lakeside Components Group, wit
 
 ## The labs
 
-| Lab | The audit question | Run it with AI |
+| Lab | The audit question | Run it in your browser |
 |---|---|---|
 | [Lab 1: Duplicate vendor invoices SAP did not catch](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
 

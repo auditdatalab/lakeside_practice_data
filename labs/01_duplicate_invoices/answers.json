@@ -1,0 +1,7 @@
+[
+ "1 case: case 1, Tarnow Elektro GmbH, with three invoices, all three paid. It is also the challenge of this lab.",
+ "6 cases: 6, 9, 10, 18, 26 and 28. New vendors with duplicates are worth a closer look.",
+ "3 cases. Case 16 (Wildan Industrieservice AG) and case 21 (Eskel Dichtungen GmbH) were paid twice. Case 29 (Jasper Dichtungen KG) is on payment block.",
+ "Company code 1000 (Germany): 28 of the 32 cases and all of the EUR 197,100.90 paid more than once. Company codes 2000 and 3000 have 2 cases each, none paid twice.",
+ "KWAGNER and LSCHMIDT, 13 each, then PHOFMANN with 3. In real life you ask how the copies got in (workload, a shared mailbox, training) before you draw any conclusion about a person."
+]
