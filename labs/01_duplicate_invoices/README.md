@@ -12,7 +12,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
 | 2. Run the ready test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
-| 3. Read the result from the generated Excel file | Summary and Details sheets, and the gap in SAP's standard check |
+| 3. Read the result from the generated Excel file | Download it with one click: Summary and Details sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
 
 ## What the ready test finds
