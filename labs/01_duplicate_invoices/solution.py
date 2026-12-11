@@ -9,6 +9,10 @@ Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
 import sys, os, re
 import pandas as pd
 
+# Settings you can change
+WINDOW_DAYS = 90        # invoices dated at most this many days apart can be duplicates
+RECURRING_MONTHS = 3    # a charge seen in at least this many months is a recurring charge (rent, lease, service)
+
 IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("lakeside_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
 rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
@@ -70,8 +74,8 @@ v["MONTH"] = v.BLDAT.dt.strftime("%Y%m")
 v["N_MONTHS"] = v.groupby(G).MONTH.transform("nunique")
 v["IN_MONTH"] = v.groupby(G + ["MONTH"]).BELNR.transform("size")
 v_all = v.copy()
-rec = v[v.N_MONTHS >= 3].copy()
-v = v[v.N_MONTHS < 3]
+rec = v[v.N_MONTHS >= RECURRING_MONTHS].copy()
+v = v[v.N_MONTHS < RECURRING_MONTHS]
 rec["CHECK"] = rec.IN_MONTH.map(lambda n: "Cleared: one invoice in the month" if n == 1 else "Exception: posted twice in the month")
 ex = rec[rec.IN_MONTH > 1]
 rp = ex.merge(ex, on=G + ["MONTH"])
@@ -81,12 +85,12 @@ print(f"Step 6  recurring charges: {rec.groupby(G).ngroups} series with {len(rec
       f" {int((rec.IN_MONTH == 1).sum())} invoices in months with one invoice (cleared),"
       f" {len(ex)} invoices in months posted twice = {len(rp)} pairs")
 
-# Step 7: pairs with same supplier, amount, currency and cleaned reference (empty matches empty), invoice dates within 90 days
+# Step 7: pairs with same supplier, amount, currency and cleaned reference (empty matches empty), invoice dates within WINDOW_DAYS
 p = v.merge(v, on=["SUPPLIER", "WRBTR", "WAERS", "REF"])
 p = p[(p.BUKRS_x + p.BELNR_x) < (p.BUKRS_y + p.BELNR_y)]
-p = p[(p.BLDAT_x - p.BLDAT_y).abs().dt.days <= 90].copy()
+p = p[(p.BLDAT_x - p.BLDAT_y).abs().dt.days <= WINDOW_DAYS].copy()
 p["TYPE"] = "Duplicate invoice"
-print("Step 7  remaining lines:", len(v), "| duplicate pairs within 90 days:", len(p), "+ recurring exceptions:", len(rp), "=", len(p) + len(rp))
+print("Step 7  remaining lines:", len(v), f"| duplicate pairs within {WINDOW_DAYS} days:", len(p), "+ recurring exceptions:", len(rp), "=", len(p) + len(rp))
 p = pd.concat([p, rp.drop(columns=[c for c in rp.columns if c not in p.columns])], ignore_index=True)
 
 # Step 8: paid twice = both lines cleared by a payment document (KZ or ZP)
@@ -177,10 +181,10 @@ def reason(r):
         return "Recurring charge posted twice in one month (exception)" if k in rec_ex else "Recurring charge, one invoice per month (cleared)"
     if k in final:
         return "Duplicate invoice"
-    return "Invoice dates more than 90 days apart"
+    return f"Invoice dates more than {WINDOW_DAYS} days apart"
 n1["REASON"] = [reason(r) for r in n1.itertuples()]
 order = ["Reversed or reversal document", "Credit note", "Recurring charge, one invoice per month (cleared)",
-         "Recurring charge posted twice in one month (exception)", "Invoice dates more than 90 days apart", "Duplicate invoice"]
+         "Recurring charge posted twice in one month (exception)", f"Invoice dates more than {WINDOW_DAYS} days apart", "Duplicate invoice"]
 cnt = n1.REASON.value_counts()
 naive_found = {pk(r.BUKRS, r.BELNR_x, r.BUKRS, r.BELNR_y) for r in n1.itertuples()}
 missed = len(final - naive_found)

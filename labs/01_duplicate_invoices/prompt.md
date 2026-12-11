@@ -24,7 +24,6 @@ Write a Python script for Google Colab that finds duplicate vendor invoices in t
 | Cases (groups of matching invoices) | 32 |
 | Cases paid more than once | 24 |
 | Amount paid more than once | EUR 197,100.90 |
-| Real duplicates in the file (the notebook's check box) | 65 of 65, no look alikes |
 | Paid cases involving a vendor with SAP's duplicate check off | 18 of 24 |
 
 When the numbers match, save the script: that is your reusable test.

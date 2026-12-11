@@ -11,10 +11,10 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | Step | What you do |
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
-| 2. Run the ready test | One click runs the finished test: every duplicate, why SAP's own check did not stop it, and an Excel file, in seconds |
-| 3. Read the result from the generated Excel file | What each sheet shows, and the gap in SAP's standard check |
-| 4. The recipe, and the AI | The eight rules of the test as a prompt ([prompt.md](prompt.md)). Optional: let Gemini write its own version and check it against the answer key |
-| 5. Keep the test | Download the script and rerun it next period |
+| 2. Run the ready test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
+| 3. Read the result from the generated Excel file | Summary and Details sheets, and the gap in SAP's standard check |
+| 4. The recipe | The eight rules of the test as a prompt ([prompt.md](prompt.md)), and what to watch for when AI writes the script |
+| 5. Change one rule with AI (optional) | Ask Gemini to change a setting of the ready test and see how the findings change |
 
 ## What the ready test finds
 
@@ -42,9 +42,9 @@ The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** h
 |---|---|
 | README.md | This page |
 | notebook.ipynb | The Colab notebook for this lab |
-| solution.py | The ready test. Run it on any folder with the five tables: `python solution.py FOLDER` |
+| solution.py | The ready test, with its settings (date window, recurring months) at the top |
 | prompt.md | The eight rules of the test as a prompt for an AI assistant, word for word as in the newsletter, with the numbers to expect |
-| check.py | The notebook's check box for the AI's own version. The notebook loads it only when you run the check, so the AI never sees the expected numbers |
+| step3_sheets.png, step4_mistakes.png | Images used in the notebook |
 
 ## On your own SAP
 
