@@ -210,41 +210,114 @@ recur = recur[["CASE", "RESULT", "BUKRS", "VENDORS", "NAMES", "XBLNR", "REF", "W
                "MONTHS", "INVOICES", "MONTHS_POSTED_TWICE"]].rename(columns={"REF": "XBLNR_CLEANED"})
 print(f"        recurring charges: {len(recur)}, of which cleared: {int((recur.MONTHS_POSTED_TWICE == 0).sum())}")
 
-# Findings, case level, in plain words
-paid_cases = cases[cases.PAID >= 2]
-exc = paid_cases.groupby("CURRENCY").EXCESS_PAID.sum()
-off = set(det[det.REPRF.fillna("") == ""].GROUP)
-same = (det.LIFNR + "|" + det.XBLNR).groupby(det.GROUP).nunique() == 1
-explained = sum(int(cnt.get(o, 0)) for o in order[:3])
-print()
-print("FINDINGS (potential duplicates: confirm each case with accounts payable before you report it)")
-print(f"  Potential duplicate cases                               {len(cases):,} ({len(det):,} invoices)")
-print(f"  Cases paid more than once                               {len(paid_cases):,}")
-print(f"  Amount paid more than once                              " + ", ".join(f"{c} {x:,.2f}" for c, x in exc.items()))
-print(f"  Paid cases a simple exact match would have missed       {int((~paid_cases.GROUP.map(same)).sum())}")
-print(f"  Paid cases at a vendor with SAP's duplicate check off   {int(paid_cases.GROUP.isin(off).sum())} of {len(paid_cases)}")
-print(f"  Exact matches explained and cleared                     {explained:,} of {len(n1):,} (reversals, credit notes, monthly charges)")
+# What SAP's own duplicate check would do with each case.
+# SAP's standard check (vendor flag LFB1 REPRF) looks for an earlier invoice with the same company code, vendor,
+# currency, invoice date and reference, typed exactly the same. Each later invoice of a case is compared with the first.
+tax = lfa1.set_index("LIFNR").STCD1.to_dict()
+fmt = lambda d: pd.Timestamp(d).strftime("%d %b %Y")
+flag = lambda x: "" if pd.isna(x) else x
+andlist = lambda xs: " and ".join(xs) if len(xs) < 3 else ", ".join(xs[:-1]) + " and " + xs[-1]
+def sap_view(g):
+    first, off, diff = g.iloc[0], False, {}
+    for r in g.iloc[1:].itertuples():
+        d = []
+        if flag(r.REPRF) == "" or flag(first.REPRF) == "":
+            off = True
+        if r.LIFNR != first.LIFNR:
+            d.append("vendor account")
+        if r.XBLNR != first.XBLNR:
+            d.append("reference")
+        if r.BLDAT != first.BLDAT:
+            d.append("invoice date")
+        diff[r.Index] = ", ".join(d) if d else "nothing: an exact copy"
+    why = []
+    accounts, refs, dates = list(dict.fromkeys(g.LIFNR)), list(dict.fromkeys(g.XBLNR)), list(dict.fromkeys(g.BLDAT))
+    if len(dates) > 1:
+        why.append("invoice date differs (" + andlist([fmt(x) for x in dates]) + ")")
+    if len(refs) > 1:
+        why.append("reference typed differently (" + andlist([f'"{x}"' for x in refs]) + ")")
+    if len(accounts) > 1:
+        link = "same tax number" if len({tax.get(x) for x in accounts}) == 1 and tax.get(accounts[0]) else "same bank account"
+        why.append(f"one supplier, {len(accounts)} vendor accounts ({andlist(accounts)}, {link})")
+    if off and not why:
+        text = "Check switched off. Otherwise an exact copy: SAP would have caught it."
+    elif off:
+        text = "Check switched off. Even with it on, SAP would miss it: " + "; ".join(why) + "."
+    else:
+        text = "Check on, but " + "; ".join(why) + "."
+    group = "Missed even with the check on" if why else "Check switched off"
+    return group, text.strip(), diff
+view = {}
+diffs = {}
+for case, g in det.groupby("CASE", sort=True):
+    grp, why, diff = sap_view(g)
+    view[case] = (grp, why)
+    diffs.update(diff)
+cases["SAP_CHECK"] = cases.CASE.map(lambda c: view[c][0])
+cases["WHY_SAP_DID_NOT_STOP_IT"] = cases.CASE.map(lambda c: view[c][1])
+cases["CHECK_ON"] = cases.CASE.map(lambda c: "off" if view[c][1].startswith("Check switched off") else "on")
+det["DIFFERS_FROM_FIRST_INVOICE"] = [diffs.get(i, "first invoice of the case") for i in det.index]
 
-from openpyxl.styles import PatternFill, Font
+paid_cases = cases[cases.PAID >= 2]
+eur = lambda df: ", ".join(f"{c} {x:,.2f}" for c, x in df.groupby("CURRENCY").EXCESS_PAID.sum().items() if x > 0) or "nothing"
+print()
+print("FINDINGS")
+print(f"The test found {len(cases)} potential duplicate cases ({len(det)} invoices). {len(paid_cases)} were paid more than once: {eur(paid_cases)} too much.")
+print("SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same,")
+print("and only for vendors where the check is switched on (LFB1 REPRF). It stopped none of these cases:")
+for grp, label in (("Check switched off", "SAP would have caught them, but its check is switched off for these vendors"),
+                   ("Missed even with the check on", "slip through SAP's check even when it is switched on")):
+    sub = cases[cases.SAP_CHECK == grp]
+    print(f"  {len(sub):>3} cases, {eur(sub[sub.PAID >= 2])} paid more than once: {label}")
+on = cases[cases.SAP_CHECK == "Missed even with the check on"].WHY_SAP_DID_NOT_STOP_IT
+for key, label in (("invoice date differs", "the invoice date differs"), ("reference typed differently", "the reference is typed differently"),
+                   ("vendor accounts (", "the same supplier has two vendor accounts")):
+    print(f"        {int(on.str.contains(key, regex=False).sum()):>3} of them because {label}")
+print("        (a case can have more than one reason)")
+print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
+
+cases = cases.sort_values(["EXCESS_PAID", "AMOUNT"], ascending=False)
+summary = cases[["CASE", "NAMES", "AMOUNT", "CURRENCY", "EXCESS_PAID", "CHECK_ON", "WHY_SAP_DID_NOT_STOP_IT", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
+    "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
+    "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
+details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
+    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM"]].rename(columns={
+    "DIFFERS_FROM_FIRST_INVOICE": "DIFFERS FROM THE FIRST INVOICE", "BUKRS": "COMPANY CODE (BUKRS)",
+    "LIFNR": "VENDOR (LIFNR)", "NAME1": "NAME", "REPRF": "DUPLICATE CHECK (REPRF)", "BELNR": "DOCUMENT (BELNR)", "BLART": "TYPE (BLART)",
+    "BLDAT": "INVOICE DATE (BLDAT)", "XBLNR": "REFERENCE (XBLNR)", "WRBTR": "AMOUNT (WRBTR)", "WAERS": "CURRENCY (WAERS)",
+    "AUGBL": "CLEARING DOCUMENT (AUGBL)", "PAYMENT_TYPE": "CLEARING TYPE", "CPUDT": "ENTERED ON (CPUDT)", "USNAM": "ENTERED BY (USNAM)"})
+details["DUPLICATE CHECK (REPRF)"] = details["DUPLICATE CHECK (REPRF)"].map(lambda x: "off" if flag(x) == "" else "on")
+details = details[["CASE", "NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
+                   "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "DOCUMENT (BELNR)", "TYPE (BLART)",
+                   "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)"]]
+order = {c: i for i, c in enumerate(summary.CASE)}
+details = details.sort_values(["CASE"], key=lambda s: s.map(order), kind="stable")
+
+from openpyxl.styles import PatternFill, Font, Alignment
 OUT = "lab1_duplicate_invoices.xlsx"
 with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
     summary.to_excel(xl, sheet_name="Summary", index=False)
     details.to_excel(xl, sheet_name="Details", index=False)
-    recur.to_excel(xl, sheet_name="Recurring", index=False)
-    recon.to_excel(xl, sheet_name="Reconciliation", index=False)
     shade = PatternFill("solid", start_color="F3E6DF")
-    for name, df in (("Reconciliation", recon), ("Summary", summary), ("Details", details), ("Recurring", recur)):
+    for name, df in (("Summary", summary), ("Details", details)):
         ws = xl.sheets[name]
-        ws.freeze_panes = "A2"
+        ws.freeze_panes = "B2"
         ws.auto_filter.ref = ws.dimensions
         for cell in ws[1]:
             cell.font = Font(bold=True, color="FFFFFF")
             cell.fill = PatternFill("solid", start_color="C4613A")
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
         for i, col in enumerate(df.columns, 1):
-            width = max(len(str(col)), *(len(str(x)) for x in df[col])) + 2
-            ws.column_dimensions[ws.cell(1, i).column_letter].width = min(width, 95 if name == "Reconciliation" else 45)
-        for row, case in enumerate(df.CASE if "CASE" in df else [], 2):
-            if case % 2 == 0:
-                for cell in ws[row]:
+            width = max(len(str(col)) // 2, *(len(str(x)) for x in df[col])) + 2
+            ws.column_dimensions[ws.cell(1, i).column_letter].width = 60 if col == "WHY SAP DID NOT STOP IT" else min(width, 40)
+        shaded, last = False, None
+        for row, case in enumerate(df.CASE, 2):
+            if case != last:
+                shaded, last = not shaded, case
+            for cell in ws[row]:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+                if isinstance(cell.value, float):
+                    cell.number_format = "#,##0.00"
+                if shaded:
                     cell.fill = shade
 print("Saved", OUT)

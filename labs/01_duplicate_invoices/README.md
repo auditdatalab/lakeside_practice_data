@@ -11,27 +11,30 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | Step | What you do |
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
-| 2. Run the ready test | One click runs the finished test: findings, largest cases and an Excel file in seconds |
-| 3. Read the result | What each sheet shows, and why SAP did not stop these invoices |
+| 2. Run the ready test | One click runs the finished test: every duplicate, why SAP's own check did not stop it, and an Excel file, in seconds |
+| 3. Read the result from the generated Excel file | What each sheet shows, and the gap in SAP's standard check |
 | 4. The recipe, and the AI | The eight rules of the test as a prompt ([prompt.md](prompt.md)). Optional: let Gemini write its own version and check it against the answer key |
 | 5. Keep the test | Download the script and rerun it next period |
 
 ## What the ready test finds
 
+SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same, and only for vendors where the check is switched on (LFB1 REPRF). The ready test finds what slips through.
+
 | Finding | Lakeside |
 |---|---|
 | Potential duplicate cases (groups of matching invoices) | 32, with 65 invoices |
-| Cases paid more than once | 24 |
-| Amount paid more than once | EUR 197,100.90 |
-| Paid cases a simple exact match would have missed | 9 |
-| Paid cases at a vendor with SAP's duplicate check off (LFB1 REPRF) | 18 of 24 |
-| Exact matches explained and cleared | 419 of 440 (reversals, credit notes, monthly charges) |
+| Cases paid more than once | 24, EUR 197,100.90 paid too much |
+| Cases SAP would have caught, but its check is switched off for the vendor | 7, EUR 61,510.99 |
+| Cases that slip through SAP's check even when it is switched on | 25, EUR 135,589.91 |
+| Of these, the invoice date differs | 25 |
+| Of these, the reference is typed differently | 8 |
+| Of these, the same supplier has two vendor accounts | 6 |
 
-Every case is a potential duplicate until it is confirmed with the control owner.
+A case can have more than one reason. Every case is a potential duplicate until it is confirmed with the control owner.
 
 ## The result file
 
-The ready test saves lab1_duplicate_invoices.xlsx with four sheets. **Summary** has one row per case, largest amount paid more than once first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each rent, lease or service contract that quotes the same reference every month, with the result of the rhythm check: the evidence for clearing it. **Reconciliation** accounts for every pair a simple exact match finds, so nothing disappears without a reason.
+The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case, largest amount paid more than once first, with whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs.
 
 ## Files in this folder
 
