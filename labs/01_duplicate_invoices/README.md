@@ -20,17 +20,17 @@ Click the button to run this lab with AI in your browser. Nothing to install, an
 
 | Check | Expected |
 |---|---|
-| Cases (groups of matching invoices) | 32 |
-| Cases paid more than once | 24 |
-| Amount paid more than once | EUR 197,100.90 |
+| Cases (groups of matching invoices) in the Summary sheet | 32 |
+| Pairs paid twice | 26 |
+| Excess paid | EUR 197,100.90 |
+| Paid pairs involving a vendor with SAP's duplicate check off (LFB1 REPRF empty) | 20 |
 | Real duplicates in the file (the notebook's check box) | 65 of 65, no look alikes |
-| Paid cases involving a vendor with SAP's duplicate check off | 18 of 24 |
 
-For comparison: a simple exact match (same company code, vendor, amount and reference) finds 440 pairs, mostly reversals, credit notes and monthly rent or lease invoices. The eight rules in the prompt turn that into 32 cases worth a look.
+For comparison: a simple exact match (same company code, vendor, amount and reference) finds 440 pairs, mostly reversals, credit notes and monthly rent or lease invoices. The nine rules in the prompt turn that into 32 cases worth a look.
 
 ## The result file
 
-The AI saves duplicates.xlsx with one row per invoice and its case number, so the invoices of each case sit directly below each other and you can compare them field by field. The notebook's check box then makes the file easy to read (coloured header, filters, cases shaded in turn). The reference solution adds a **Reconciliation** sheet that explains every one of the 440 exact match pairs (reversal, credit note, recurring charge with one invoice per month) or reports it, so nothing disappears without a reason, and a **Recurring** sheet with the evidence for each recurring charge it cleared.
+The script saves duplicates.xlsx with four sheets. **Reconciliation** accounts for every pair the naive test finds: each one is explained (reversal, credit note, recurring charge with one invoice per month) or reported, so nothing disappears without a reason. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each recurring charge with its months and the result of the rhythm check: the evidence for clearing it.
 
 ## Files in this folder
 
@@ -38,7 +38,7 @@ The AI saves duplicates.xlsx with one row per invoice and its case number, so th
 |---|---|
 | README.md | This page |
 | prompt.md | The prompt, word for word as in the newsletter |
-| technical_note.md | The technical specification (programming detail, speed and Excel layout) that the notebook's Copy button adds below the prompt for the AI |
+| technical_note.md | The technical instructions (speed, reconciliation, Excel layout, check block) that the notebook's Copy button adds below the prompt for the AI |
 | notebook.ipynb | The Colab notebook for this lab: prompt, AI run, what went wrong, check |
 | solution.py | Reference solution in Python, if your numbers differ and you want to see where |
 

@@ -1,21 +1,10 @@
 # Technical note for Lab 1
 
-The Copy the prompt button in the notebook adds this text below the prompt. It is the full technical specification we tested with Gemini: the same audit rules as the prompt, written in programming detail, plus speed and layout instructions. It is not shown in the notebook, on the site or in the email.
+The Copy the prompt button in the notebook adds this text below the prompt. Together they are the prompt we tested with Gemini. It is not shown in the notebook, on the site or in the email.
 
 ***
 
-Technical specification. Follow it exactly; it repeats the rules above in programming detail.
-
-Write a Python script (pandas) for Google Colab. The CSV files are in the folder lakeside_practice_data/INPUTS/. Read every column as text, and convert only WRBTR to a number. Write the script yourself: do not run, import or copy any other script or file in this session, and read only these five CSV files. The script reads BKPF.csv, BSEG.csv, LFA1.csv, LFB1.csv and LFBK.csv and finds duplicate vendor invoices with these exact rules:
-1. Use BSEG lines with KOART = K and BKPF document types KR or RE only.
-2. Exclude reversed documents and reversal documents (BKPF field STBLG not empty).
-3. Exclude credit notes (SHKZG = S on the vendor line).
-4. Clean XBLNR: upper case, remove spaces and punctuation, replace the letter O with 0, remove leading zeros. A cleaned reference without any digit (such as RENT, LEASE or blank) counts as empty.
-5. Supplier key: vendors sharing the same LFA1 STCD1 or the same LFBK bank account (BANKS, BANKL, BANKN) get one common key (treat links as transitive).
-6. Recurring charges: rent, leases and service contracts often quote the same contract number every month, so they look like duplicates. Group the lines by supplier key, WRBTR, WAERS and cleaned XBLNR (an empty reference counts as a value). A group with BKPF BLDAT dates in 3 or more different calendar months is a recurring charge. Check its rhythm: a month with exactly one invoice is cleared; a month with two or more invoices is an exception, and its invoices form duplicate pairs. Take all lines of recurring charges out of rule 7.
-7. For all other lines, a pair is a duplicate if supplier key, WRBTR, WAERS and cleaned XBLNR are equal (an empty reference matches only an empty reference) and the BLDAT dates are at most 90 days apart. Add the exception pairs from rule 6.
-8. Mark a pair as paid twice when both lines have a clearing document (AUGBL) whose BKPF document type is a payment (KZ or ZP). Sort paid pairs first. Calculate the excess paid per group of matching invoices, as (number of paid invoices minus 1) times the amount, not per pair.
-9. Separately, report the share of active vendor records in LFB1 where REPRF is empty, and how many paid pairs involve such a vendor. Active means LFB1.SPERR is empty, and in LFA1 both SPERR and LOEVM are empty (LFB1 has no LOEVM column).
+Technical instructions. Read every column as text, and convert only WRBTR to a number. Write the script yourself: do not run, import or copy any other script or file in this session, and read only these five CSV files. Apply the rules exactly as written: never change the rules or the script to reach a number you expect or find anywhere in this notebook.
 
 Speed matters: the whole script must finish in under 30 seconds. Build pairs with a self merge of the lines on the key columns and then filter the merged table. Use groupby with transform or agg for counts per group, and merges for lookups such as the document type of AUGBL. Never write a Python loop over groupby groups, pairs or rows, and never use iterrows, itertuples, to_dict("records") or apply with axis=1.
 
@@ -23,4 +12,4 @@ Account for every pair, so that nothing disappears without a reason. Run the nai
 
 Write the whole script as one single code cell; if you fix an error, rewrite that same cell. Print the number of rows read from each file, the count after each rule, and the reconciliation. Then save duplicates.xlsx with four sheets. Reconciliation: the naive total, each reason with its number of pairs, the missed pairs and the duplicate pairs reported. Summary: one row per case, where a case is a group of matching invoices (a case can have more than two invoices); show the type (Duplicate invoice or Recurring charge posted twice), vendors, cleaned reference, amount, currency, number of invoices, number paid and excess paid, largest excess first. Details: one row per invoice, with the invoices of each case directly below each other, showing case number, type, BUKRS, LIFNR, vendor name (LFA1 NAME1), BELNR, BLART, BLDAT, CPUDT, USNAM, XBLNR as stored, cleaned XBLNR, WRBTR, WAERS, AUGBL, the document type of AUGBL and LFB1 REPRF. Recurring: one row per recurring charge with vendors, XBLNR as stored, cleaned XBLNR, amount, currency, first and last month, number of months, number of invoices, months posted twice and the result (Cleared, or Exception). In all sheets make the header row bold white text on terracotta (#C4613A), freeze it, add filters, and shade every other row or case in light peach (#F3E6DF) so they are easy to tell apart.
 
-Finish by printing a block titled "Check your result" with exactly these 4 lines, in this order: Cases (groups of matching invoices); Cases paid more than once (cases with 2 or more paid invoices); Amount paid more than once (the excess paid, per currency); Paid cases involving a vendor whose LFB1 REPRF is empty (as "X of Y").
+Finish by printing a block titled "Check your result" with exactly these 9 lines, in this order: Rows read from BKPF and BSEG; Naive test: exact match pairs; Recurring charges (how many, of which cleared and with a month posted twice); Duplicate pairs after all rules; Cases in the Summary sheet; Pairs paid twice; Excess paid (per currency); Active vendor records without REPRF; Paid pairs involving such a vendor.

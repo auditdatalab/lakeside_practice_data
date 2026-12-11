@@ -4,16 +4,16 @@ Copy everything between the lines into your AI assistant (Gemini in Colab, ChatG
 
 ***
 
-Write a Python script for Google Colab that finds duplicate vendor invoices in the SAP tables in the folder lakeside_practice_data/INPUTS/ (BKPF, BSEG, LFA1, LFB1, LFBK). Read every column as text.
-
-1. Use vendor invoices only: BSEG vendor lines (KOART K) on documents of type KR or RE.
-2. Leave out reversed documents and their reversals (BKPF STBLG filled) and credit notes (SHKZG S).
-3. Compare references (XBLNR) after cleaning them: ignore case, spaces, punctuation and leading zeros, and read the letter O as a zero.
-4. Treat vendor accounts that share a tax number (LFA1 STCD1) or a bank account (LFBK BANKS, BANKL, BANKN) as one supplier.
-5. Duplicates are invoices with the same supplier, amount (WRBTR), currency and cleaned reference, dated (BLDAT) at most 90 days apart. A case is a group of such invoices.
-6. Rent, leases and service contracts quote the same reference every month. When the same charge appears in 3 or more months, that is normal: report only a month in which it was charged twice.
-7. An invoice is paid when its clearing document (AUGBL) is a payment (document type KZ or ZP).
-8. Save the cases to duplicates.xlsx, one row per invoice with its case number, and show for each vendor whether SAP's duplicate check is switched on (LFB1 REPRF). Print the number of cases, how many were paid more than once, and the amount paid more than once.
+Write a Python script (pandas) for Google Colab. The script reads BKPF.csv, BSEG.csv, LFA1.csv, LFB1.csv and LFBK.csv in the folder lakeside_practice_data/INPUTS/ and finds duplicate vendor invoices with these exact rules:
+1. Use BSEG lines with KOART = K and BKPF document types KR or RE only.
+2. Exclude reversed documents and reversal documents (BKPF field STBLG not empty).
+3. Exclude credit notes (SHKZG = S on the vendor line).
+4. Clean XBLNR: upper case, remove spaces and punctuation, replace the letter O with 0, remove leading zeros. A cleaned reference without any digit (such as RENT, LEASE or blank) counts as empty.
+5. Supplier key: vendors sharing the same LFA1 STCD1 or the same LFBK bank account (BANKS, BANKL, BANKN) get one common key (treat links as transitive).
+6. Recurring charges: rent, leases and service contracts often quote the same contract number every month, so they look like duplicates. Group the lines by supplier key, WRBTR, WAERS and cleaned XBLNR (an empty reference counts as a value). A group with BKPF BLDAT dates in 3 or more different calendar months is a recurring charge. Check its rhythm: a month with exactly one invoice is cleared; a month with two or more invoices is an exception, and its invoices form duplicate pairs. Take all lines of recurring charges out of rule 7.
+7. For all other lines, a pair is a duplicate if supplier key, WRBTR, WAERS and cleaned XBLNR are equal (an empty reference matches only an empty reference) and the BLDAT dates are at most 90 days apart. Add the exception pairs from rule 6.
+8. Mark a pair as paid twice when both lines have a clearing document (AUGBL) whose BKPF document type is a payment (KZ or ZP). Sort paid pairs first. Calculate the excess paid per group of matching invoices, as (number of paid invoices minus 1) times the amount, not per pair.
+9. Separately, report the share of active vendor records in LFB1 where REPRF is empty, and how many paid pairs involve such a vendor. Active means LFB1.SPERR is empty, and in LFA1 both SPERR and LOEVM are empty (LFB1 has no LOEVM column).
 
 ***
 
@@ -21,10 +21,10 @@ Write a Python script for Google Colab that finds duplicate vendor invoices in t
 
 | Check | Expected |
 |---|---|
-| Cases (groups of matching invoices) | 32 |
-| Cases paid more than once | 24 |
-| Amount paid more than once | EUR 197,100.90 |
+| Cases (groups of matching invoices) in the Summary sheet | 32 |
+| Pairs paid twice | 26 |
+| Excess paid | EUR 197,100.90 |
+| Paid pairs involving a vendor with SAP's duplicate check off (LFB1 REPRF empty) | 20 |
 | Real duplicates in the file (the notebook's check box) | 65 of 65, no look alikes |
-| Paid cases involving a vendor with SAP's duplicate check off | 18 of 24 |
 
 When the numbers match, save the script: that is your reusable test.
