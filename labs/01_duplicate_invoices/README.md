@@ -40,6 +40,7 @@ The script saves duplicates.xlsx with four sheets. **Reconciliation** accounts f
 | prompt.md | The prompt, word for word as in the newsletter |
 | technical_note.md | The technical instructions (speed, reconciliation, Excel layout, check block) that the notebook's Copy button adds below the prompt for the AI |
 | notebook.ipynb | The Colab notebook for this lab: prompt, AI run, what went wrong, check |
+| check.py | The notebook's check box. The notebook loads it only when you run the check, so the AI never sees the expected numbers |
 | solution.py | Reference solution in Python, if your numbers differ and you want to see where |
 
 Run the reference solution on your own computer, from the dataset folder: `python labs/01_duplicate_invoices/solution.py INPUTS`
