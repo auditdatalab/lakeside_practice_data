@@ -3,7 +3,7 @@ Lab 1 ready test: duplicate vendor invoices SAP did not catch.
 
 Follows the rules of the Lab 1 prompt (prompt.md) and is checked against the answer key.
 Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
-step, and saves lab1_duplicate_invoices.xlsx (sheets Summary, Details, Recurring, Reconciliation).
+step, and saves lab1_duplicate_invoices.xlsx (sheets Summary and Details).
 Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
 """
 import sys, os, re
@@ -145,13 +145,38 @@ det = det.merge(lfb1[["LIFNR", "BUKRS", "REPRF"]], on=["LIFNR", "BUKRS"], how="l
 ptype = bkpf.set_index(["BUKRS", "BELNR"]).BLART.to_dict()
 det["PAYMENT_TYPE"] = [ptype.get((b, a), "") if a else "" for b, a in zip(det.BUKRS, det.AUGBL)]
 det["PAID"] = det.PAYMENT_TYPE.isin(["KZ", "ZP"])
+# what happened to each invoice: paid, cleared with a supplier credit note, blocked for payment or still open
+cn = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART"]], on=K)
+cn = set(zip(cn[cn.BLART == "KG"].BUKRS, cn[cn.BLART == "KG"].AUGBL))
+def invoice_state(r):
+    if r.PAID: return "paid"
+    if r.AUGBL and (r.BUKRS, r.AUGBL) in cn: return "cleared with a supplier credit note, not paid"
+    if r.AUGBL: return f"cleared without payment ({r.PAYMENT_TYPE})"
+    if r.ZLSPR: return f"open, payment block {r.ZLSPR}"
+    return "open, not blocked"
+det["THIS_INVOICE"] = [invoice_state(r) for r in det.itertuples()]
+NOT_PAID = {1: ("still open and not blocked", "Block before the next payment run"),
+            2: ("on payment block", "Confirm, then reverse the copy before the block is lifted"),
+            3: ("cleared without payment", "Check what it was cleared with"),
+            4: ("already corrected with a credit note from the supplier", "")}
+def case_status(states):
+    if (states == "paid").sum() >= 2: return 0
+    rest = states[states != "paid"]
+    if (rest == "open, not blocked").any(): return 1
+    if rest.str.startswith("open, payment block").any(): return 2
+    if rest.str.startswith("cleared with a supplier credit note").all(): return 4
+    return 3
+status_text = lambda u: "Paid more than once" if u == 0 else "Posted twice, not paid twice: " + NOT_PAID[u][0] + (". " + NOT_PAID[u][1] if NOT_PAID[u][1] else "")
+status = {grp: case_status(g.THIS_INVOICE) for grp, g in det.groupby("GROUP")}
 cases = det.groupby("GROUP").agg(BUKRS=("BUKRS", "first"), VENDORS=("LIFNR", lambda x: ", ".join(sorted(set(x)))),
                                   NAMES=("NAME1", lambda x: ", ".join(sorted(set(x)))), REFERENCE=("REF", "first"),
                                   AMOUNT=("WRBTR", "first"), CURRENCY=("WAERS", "first"),
                                   INVOICES=("BELNR", "size"), PAID=("PAID", "sum"), TYPE=("TYPE", "first")).reset_index()
 cases["EXCESS_PAID"] = (cases.PAID - 1).clip(lower=0) * cases.AMOUNT
-cases["STATUS"] = cases.PAID.map(lambda n: "Paid more than once" if n >= 2 else "Not paid twice")
-cases = cases.sort_values(["EXCESS_PAID", "AMOUNT"], ascending=False).reset_index(drop=True)
+cases["URGENCY"] = cases.GROUP.map(status)
+cases["STATUS"] = cases.URGENCY.map(status_text)
+# paid cases first (largest overpayment first), then the cases posted twice but not paid twice (most urgent first)
+cases = cases.sort_values(["URGENCY", "EXCESS_PAID", "AMOUNT"], ascending=[True, False, False]).reset_index(drop=True)
 cases["CASE"] = cases.index + 1
 det["CASE"] = det.GROUP.map(dict(zip(cases.GROUP, cases.CASE)))
 det = det.sort_values(["CASE", "BLDAT", "BELNR"])
@@ -278,21 +303,27 @@ for key, label in (("invoice date differs", "the invoice date differs"), ("refer
                    ("vendor accounts (", "the same supplier has two vendor accounts")):
     print(f"        {int(on.str.contains(key, regex=False).sum()):>3} of them because {label}")
 print("        (a case can have more than one reason)")
+unpaid = cases[cases.URGENCY > 0]
+if len(unpaid):
+    print(f"The other {len(unpaid)} cases were posted twice but not paid twice:")
+    for u, n in unpaid.URGENCY.value_counts().sort_index().items():
+        print(f"  {n:>3} {NOT_PAID[u][0]}" + (f": {NOT_PAID[u][1][0].lower() + NOT_PAID[u][1][1:]}" if NOT_PAID[u][1] else ""))
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
 
-cases = cases.sort_values(["EXCESS_PAID", "AMOUNT"], ascending=False)
-summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
+cases = cases.sort_values("CASE")
+summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
     "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
-    "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
+    "STATUS": "PAYMENT STATUS", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
 details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
-    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM"]].rename(columns={
+    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM"]].rename(columns={
+    "THIS_INVOICE": "THIS INVOICE", "ZLSPR": "PAYMENT BLOCK (ZLSPR)",
     "DIFFERS_FROM_FIRST_INVOICE": "DIFFERS FROM THE FIRST INVOICE", "BUKRS": "COMPANY CODE (BUKRS)",
     "LIFNR": "VENDOR (LIFNR)", "NAME1": "NAME", "REPRF": "DUPLICATE CHECK (REPRF)", "BELNR": "DOCUMENT (BELNR)", "BLART": "TYPE (BLART)",
     "BLDAT": "INVOICE DATE (BLDAT)", "XBLNR": "REFERENCE (XBLNR)", "WRBTR": "AMOUNT (WRBTR)", "WAERS": "CURRENCY (WAERS)",
     "AUGBL": "CLEARING DOCUMENT (AUGBL)", "PAYMENT_TYPE": "CLEARING TYPE", "CPUDT": "ENTERED ON (CPUDT)", "USNAM": "ENTERED BY (USNAM)"})
 details["DUPLICATE CHECK (REPRF)"] = details["DUPLICATE CHECK (REPRF)"].map(lambda x: "off" if flag(x) == "" else "on")
 details = details[["CASE", "NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
-                   "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "DOCUMENT (BELNR)", "TYPE (BLART)",
+                   "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "THIS INVOICE", "PAYMENT BLOCK (ZLSPR)", "DOCUMENT (BELNR)", "TYPE (BLART)",
                    "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)"]]
 order = {c: i for i, c in enumerate(summary.CASE)}
 details = details.sort_values(["CASE"], key=lambda s: s.map(order), kind="stable")

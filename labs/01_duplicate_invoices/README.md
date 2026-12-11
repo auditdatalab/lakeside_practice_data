@@ -24,6 +24,7 @@ SAP's own duplicate check compares company code, vendor, currency, invoice date 
 |---|---|
 | Potential duplicate cases (groups of matching invoices) | 32, with 65 invoices |
 | Cases paid more than once | 24, EUR 197,100.90 paid too much |
+| Cases posted twice, not paid twice | 8: 2 still open and not blocked, 3 on payment block, 3 already corrected with a supplier credit note |
 | Cases SAP would have caught, but its check is switched off for the vendor | 7, EUR 61,510.99 |
 | Cases that slip through SAP's check even when it is switched on | 25, EUR 135,589.91 |
 | Of these, the invoice date differs | 25 |
@@ -34,7 +35,7 @@ A case can have more than one reason. Every case is a potential duplicate until 
 
 ## The result file
 
-The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case, largest amount paid more than once first, with whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs.
+The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note.
 
 ## Files in this folder
 
