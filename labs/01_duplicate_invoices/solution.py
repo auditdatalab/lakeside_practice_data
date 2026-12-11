@@ -208,21 +208,19 @@ recur = recur[["CASE", "RESULT", "BUKRS", "VENDORS", "NAMES", "XBLNR", "REF", "W
                "MONTHS", "INVOICES", "MONTHS_POSTED_TWICE"]].rename(columns={"REF": "XBLNR_CLEANED"})
 print(f"        recurring charges: {len(recur)}, of which cleared: {int((recur.MONTHS_POSTED_TWICE == 0).sum())}")
 
-# The same checks, in the same order and words as the table in the notebook and in prompt.md
-exc = summary[summary.EXCESS_PAID > 0].groupby("CURRENCY").EXCESS_PAID.sum()
-n_clear = int((recur.MONTHS_POSTED_TWICE == 0).sum())
-checks = [("Rows read from BKPF and BSEG", f"{len(bkpf):,} and {len(bseg):,}"),
-          ("Naive test: exact match pairs", f"{len(n1):,}"),
-          ("Recurring charges", f"{len(recur)}, of which {n_clear} cleared and {len(recur) - n_clear} with a month posted twice"),
-          ("Duplicate pairs after all rules", f"{len(p):,}"),
-          ("Cases in the Summary sheet", f"{len(summary):,}"),
-          ("Pairs paid twice", f"{len(paid):,}"),
-          ("Excess paid", ", ".join(f"{c} {x:,.2f}" for c, x in exc.items())),
-          ("Active vendor records without REPRF", f"{share:.1%}"),
-          ("Paid pairs involving such a vendor", f"{sum(inv)}")]
+# The same checks, in the same order and words as the table in prompt.md and in the notebook
+paid_cases = cases[cases.PAID >= 2]
+exc = paid_cases.groupby("CURRENCY").EXCESS_PAID.sum()
+off = det[det.REPRF.fillna("") == ""].GROUP
+n_off = int(paid_cases.GROUP.isin(off).sum())
+checks = [("Cases", f"{len(cases):,}"),
+          ("Cases paid more than once", f"{len(paid_cases):,}"),
+          ("Amount paid more than once", ", ".join(f"{c} {x:,.2f}" for c, x in exc.items())),
+          ("Paid cases involving a vendor with SAP's duplicate check off", f"{n_off} of {len(paid_cases)}")]
 print("\nCheck your result: the reference solution gives")
 for name, val in checks:
-    print(f"  {name:<40} {val}")
+    print(f"  {name:<62} {val}")
+print("  (The notebook's check box also counts the real duplicates in your file: 65 of 65.)")
 
 from openpyxl.styles import PatternFill, Font
 OUT = "reference_duplicates.xlsx"

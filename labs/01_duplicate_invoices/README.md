@@ -20,19 +20,17 @@ Click the button to run this lab with AI in your browser. Nothing to install, an
 
 | Check | Expected |
 |---|---|
-| Rows read from BKPF and BSEG | 55,524 and 165,449 |
-| Naive exact match pairs (what a simple comparison shows) | 440 |
-| Recurring charges | 9, of which 6 cleared and 3 with a month posted twice |
-| Duplicate pairs after all rules | 34 |
 | Cases (groups of matching invoices) | 32 |
-| Pairs paid twice | 26 |
-| Excess paid | EUR 197,100.90 |
-| Active vendor records without REPRF | 38.1% |
-| Paid pairs involving such a vendor | 20 |
+| Cases paid more than once | 24 |
+| Amount paid more than once | EUR 197,100.90 |
+| Real duplicates in the file (the notebook's check box) | 65 of 65, no look alikes |
+| Paid cases involving a vendor with SAP's duplicate check off | 18 of 24 |
+
+For comparison: a simple exact match (same company code, vendor, amount and reference) finds 440 pairs, mostly reversals, credit notes and monthly rent or lease invoices. The eight rules in the prompt turn that into 32 cases worth a look.
 
 ## The result file
 
-The script saves duplicates.xlsx with four sheets. **Reconciliation** accounts for every pair the naive test finds: each one is explained (reversal, credit note, recurring charge with one invoice per month) or reported, so nothing disappears without a reason. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each recurring charge with its months and the result of the rhythm check: the evidence for clearing it.
+The AI saves duplicates.xlsx with one row per invoice and its case number, so the invoices of each case sit directly below each other and you can compare them field by field. The notebook then makes the file easy to read (coloured header, filters, cases shaded in turn). The reference solution adds a **Reconciliation** sheet that explains every one of the 440 exact match pairs (reversal, credit note, recurring charge with one invoice per month) or reports it, so nothing disappears without a reason, and a **Recurring** sheet with the evidence for each recurring charge it cleared.
 
 ## Files in this folder
 
