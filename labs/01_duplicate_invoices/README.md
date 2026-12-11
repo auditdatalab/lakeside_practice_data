@@ -30,7 +30,7 @@ For comparison: a simple exact match (same company code, vendor, amount and refe
 
 ## The result file
 
-The AI saves duplicates.xlsx with one row per invoice and its case number, so the invoices of each case sit directly below each other and you can compare them field by field. The notebook then makes the file easy to read (coloured header, filters, cases shaded in turn). The reference solution adds a **Reconciliation** sheet that explains every one of the 440 exact match pairs (reversal, credit note, recurring charge with one invoice per month) or reports it, so nothing disappears without a reason, and a **Recurring** sheet with the evidence for each recurring charge it cleared.
+The AI saves duplicates.xlsx with one row per invoice and its case number, so the invoices of each case sit directly below each other and you can compare them field by field. The notebook's check box then makes the file easy to read (coloured header, filters, cases shaded in turn). The reference solution adds a **Reconciliation** sheet that explains every one of the 440 exact match pairs (reversal, credit note, recurring charge with one invoice per month) or reports it, so nothing disappears without a reason, and a **Recurring** sheet with the evidence for each recurring charge it cleared.
 
 ## Files in this folder
 
@@ -38,6 +38,7 @@ The AI saves duplicates.xlsx with one row per invoice and its case number, so th
 |---|---|
 | README.md | This page |
 | prompt.md | The prompt, word for word as in the newsletter |
+| technical_note.md | The technical specification (programming detail, speed and Excel layout) that the notebook's Copy button adds below the prompt for the AI |
 | notebook.ipynb | The Colab notebook for this lab: prompt, AI run, what went wrong, check |
 | solution.py | Reference solution in Python, if your numbers differ and you want to see where |
 

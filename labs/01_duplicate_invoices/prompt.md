@@ -17,16 +17,6 @@ Write a Python script for Google Colab that finds duplicate vendor invoices in t
 
 ***
 
-## Technical notes for the AI
-
-The notebook adds these lines below the prompt when you copy it. You don't need to read them.
-
-***
-
-Technical notes: keep the script fast, it must finish in under 30 seconds. Build the matches with merges and groupby, not with loops over rows or groups. Write the script yourself and read only the five CSV files.
-
-***
-
 ## Check your result
 
 | Check | Expected |
