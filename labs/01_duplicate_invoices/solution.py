@@ -1,13 +1,15 @@
 """
-Reference solution for Lab 1: duplicate vendor invoices SAP did not catch.
+Lab 1 ready test: duplicate vendor invoices SAP did not catch.
 
-Follows the nine rules of the Lab 1 prompt exactly, prints the count after each
-step and writes reference_duplicates.xlsx (sheets Reconciliation, Summary, Details, Recurring). Run:  python labs/01_duplicate_invoices/solution.py INPUTS
+Follows the rules of the Lab 1 prompt (prompt.md) and is checked against the answer key.
+Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
+step, and saves lab1_duplicate_invoices.xlsx (sheets Summary, Details, Recurring, Reconciliation).
+Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
 """
 import sys, os, re
 import pandas as pd
 
-IN = sys.argv[1] if len(sys.argv) > 1 else "INPUTS"
+IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("lakeside_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
 rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
 print("Read    rows per file: " + ", ".join(f"{n} {len(d):,}" for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk])))
@@ -208,29 +210,28 @@ recur = recur[["CASE", "RESULT", "BUKRS", "VENDORS", "NAMES", "XBLNR", "REF", "W
                "MONTHS", "INVOICES", "MONTHS_POSTED_TWICE"]].rename(columns={"REF": "XBLNR_CLEANED"})
 print(f"        recurring charges: {len(recur)}, of which cleared: {int((recur.MONTHS_POSTED_TWICE == 0).sum())}")
 
-# The same checks, in the same order and words as the "Check your result" block the prompt asks for
-exc = summary[summary.EXCESS_PAID > 0].groupby("CURRENCY").EXCESS_PAID.sum()
-n_clear = int((recur.MONTHS_POSTED_TWICE == 0).sum())
-checks = [("Rows read from BKPF and BSEG", f"{len(bkpf):,} and {len(bseg):,}"),
-          ("Naive test: exact match pairs", f"{len(n1):,}"),
-          ("Recurring charges", f"{len(recur)}, of which {n_clear} cleared and {len(recur) - n_clear} with a month posted twice"),
-          ("Duplicate pairs after all rules", f"{len(p):,}"),
-          ("Cases in the Summary sheet", f"{len(summary):,}"),
-          ("Pairs paid twice", f"{len(paid):,}"),
-          ("Excess paid", ", ".join(f"{c} {x:,.2f}" for c, x in exc.items())),
-          ("Active vendor records without REPRF", f"{share:.1%}"),
-          ("Paid pairs involving such a vendor", f"{sum(inv)}")]
-print("\nCheck your result: the reference solution gives")
-for name, val in checks:
-    print(f"  {name:<40} {val}")
+# Findings, case level, in plain words
+paid_cases = cases[cases.PAID >= 2]
+exc = paid_cases.groupby("CURRENCY").EXCESS_PAID.sum()
+off = set(det[det.REPRF.fillna("") == ""].GROUP)
+same = (det.LIFNR + "|" + det.XBLNR).groupby(det.GROUP).nunique() == 1
+explained = sum(int(cnt.get(o, 0)) for o in order[:3])
+print()
+print("FINDINGS (potential duplicates: confirm each case with accounts payable before you report it)")
+print(f"  Potential duplicate cases                               {len(cases):,} ({len(det):,} invoices)")
+print(f"  Cases paid more than once                               {len(paid_cases):,}")
+print(f"  Amount paid more than once                              " + ", ".join(f"{c} {x:,.2f}" for c, x in exc.items()))
+print(f"  Paid cases a simple exact match would have missed       {int((~paid_cases.GROUP.map(same)).sum())}")
+print(f"  Paid cases at a vendor with SAP's duplicate check off   {int(paid_cases.GROUP.isin(off).sum())} of {len(paid_cases)}")
+print(f"  Exact matches explained and cleared                     {explained:,} of {len(n1):,} (reversals, credit notes, monthly charges)")
 
 from openpyxl.styles import PatternFill, Font
-OUT = "reference_duplicates.xlsx"
+OUT = "lab1_duplicate_invoices.xlsx"
 with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
-    recon.to_excel(xl, sheet_name="Reconciliation", index=False)
     summary.to_excel(xl, sheet_name="Summary", index=False)
     details.to_excel(xl, sheet_name="Details", index=False)
     recur.to_excel(xl, sheet_name="Recurring", index=False)
+    recon.to_excel(xl, sheet_name="Reconciliation", index=False)
     shade = PatternFill("solid", start_color="F3E6DF")
     for name, df in (("Reconciliation", recon), ("Summary", summary), ("Details", details), ("Recurring", recur)):
         ws = xl.sheets[name]

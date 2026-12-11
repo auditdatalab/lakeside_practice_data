@@ -4,46 +4,44 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb)
 
-Click the button to run this lab with AI in your browser. Nothing to install, and you do not need to code.
+Click the button to run this lab in your browser. Nothing to install, and you do not need to code.
 
-## The five steps
+## How the lab works
 
-| Step | Where |
+| Step | What you do |
 |---|---|
-| 1. Question | Above, and in the newsletter: why the standard check misses these cases |
-| 2. Prompt | [prompt.md](prompt.md): the exact instructions you give the AI |
-| 3. Script | The AI writes it for you in the [notebook](notebook.ipynb) |
-| 4. Check | The notebook compares the AI's result with the answer key |
-| 5. Finding | The observation write up and the management pushback come with the newsletter at [auditdatalab.com](https://auditdatalab.com) |
+| 1. Get the data | One click loads the Lakeside practice tables |
+| 2. Run the ready test | One click runs the finished test: findings, largest cases and an Excel file in seconds |
+| 3. Read the result | What each sheet shows, and why SAP did not stop these invoices |
+| 4. The recipe, and the AI | The eight rules of the test as a prompt ([prompt.md](prompt.md)). Optional: let Gemini write its own version and check it against the answer key |
+| 5. Keep the test | Download the script and rerun it next period |
 
-## The numbers you should get
+## What the ready test finds
 
-| Check | Expected |
+| Finding | Lakeside |
 |---|---|
-| Cases (groups of matching invoices) in the Summary sheet | 32 |
-| Pairs paid twice | 26 |
-| Excess paid | EUR 197,100.90 |
-| Paid pairs involving a vendor with SAP's duplicate check off (LFB1 REPRF empty) | 20 |
-| Real duplicates in the file (the notebook's check box) | 65 of 65, no look alikes |
+| Potential duplicate cases (groups of matching invoices) | 32, with 65 invoices |
+| Cases paid more than once | 24 |
+| Amount paid more than once | EUR 197,100.90 |
+| Paid cases a simple exact match would have missed | 9 |
+| Paid cases at a vendor with SAP's duplicate check off (LFB1 REPRF) | 18 of 24 |
+| Exact matches explained and cleared | 419 of 440 (reversals, credit notes, monthly charges) |
 
-For comparison: a simple exact match (same company code, vendor, amount and reference) finds 440 pairs, mostly reversals, credit notes and monthly rent or lease invoices. The nine rules in the prompt turn that into 32 cases worth a look.
+Every case is a potential duplicate until it is confirmed with the control owner.
 
 ## The result file
 
-The script saves duplicates.xlsx with four sheets. **Reconciliation** accounts for every pair the naive test finds: each one is explained (reversal, credit note, recurring charge with one invoice per month) or reported, so nothing disappears without a reason. **Summary** has one row per case (a group of matching invoices, sometimes more than two), largest excess payment first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each recurring charge with its months and the result of the rhythm check: the evidence for clearing it.
+The ready test saves lab1_duplicate_invoices.xlsx with four sheets. **Summary** has one row per case, largest amount paid more than once first. **Details** shows the invoices of each case directly below each other, so you can compare them field by field. **Recurring** lists each rent, lease or service contract that quotes the same reference every month, with the result of the rhythm check: the evidence for clearing it. **Reconciliation** accounts for every pair a simple exact match finds, so nothing disappears without a reason.
 
 ## Files in this folder
 
 | File | Content |
 |---|---|
 | README.md | This page |
-| prompt.md | The prompt, word for word as in the newsletter |
-| technical_note.md | The technical instructions (speed, reconciliation, Excel layout, check block) that the notebook's Copy button adds below the prompt for the AI |
-| notebook.ipynb | The Colab notebook for this lab: prompt, AI run, what went wrong, check |
-| check.py | The notebook's check box. The notebook loads it only when you run the check, so the AI never sees the expected numbers |
-| solution.py | Reference solution in Python, if your numbers differ and you want to see where |
-
-Run the reference solution on your own computer, from the dataset folder: `python labs/01_duplicate_invoices/solution.py INPUTS`
+| notebook.ipynb | The Colab notebook for this lab |
+| solution.py | The ready test. Run it on any folder with the five tables: `python solution.py FOLDER` |
+| prompt.md | The eight rules of the test as a prompt for an AI assistant, word for word as in the newsletter, with the numbers to expect |
+| check.py | The notebook's check box for the AI's own version. The notebook loads it only when you run the check, so the AI never sees the expected numbers |
 
 ## On your own SAP
 

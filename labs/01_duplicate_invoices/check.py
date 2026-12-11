@@ -52,7 +52,10 @@ if not os.path.exists("duplicates.xlsx"):
     print("Tell the AI: \"The script did not save duplicates.xlsx. Add the code that saves it, as the prompt asks, and run it again.\" Then run this box again.")
 else:
     made = datetime.datetime.fromtimestamp(os.path.getmtime("duplicates.xlsx")).strftime("%H:%M")
-    text = " ".join(str(v) for df in pd.read_excel("duplicates.xlsx", sheet_name=None, dtype=str).values() for v in df.values.ravel())
+    sheets = pd.read_excel("duplicates.xlsx", sheet_name=None, dtype=str)
+    # Evidence sheets (the recurring charges that were cleared, the reconciliation) list invoices that are explained, not reported.
+    reported = {n: df for n, df in sheets.items() if not any(w in n.lower() for w in ("recurr", "reconcil"))} or sheets
+    text = " ".join(str(v) for df in reported.values() for v in df.values.ravel())
     found = {n.zfill(10) for n in re.findall(r"(?<!\d)\d{8,10}(?!\d)", text)} & set(inv.BELNR)
     hit, extra = found & set(planted), found - set(planted)
     missing = set(planted) - found
@@ -63,20 +66,20 @@ else:
     if extra:
         x = inv[inv.BELNR.isin(extra)]
         if ((x.STBLG != "") | (x.SHKZG == "S")).any():
-            hints.append("Some look alikes are reversals or credit notes: remind the AI of rules 2 and 3.")
+            hints.append("Some look alikes are reversals or credit notes: remind the AI of rule 2.")
         x = inv.assign(M=inv.BLDAT.str[:7])
         months = x.groupby(["LIFNR", "WRBTR"]).M.transform("nunique")
         if x[months >= 3].BELNR.isin(extra).any():
             hints.append("Some look alikes are monthly rent or contract charges: remind the AI of rule 6.")
     reasons = [planted[b] for b in missing]
     if any("typed differently" in r for r in reasons):
-        hints.append("Duplicates with a reference typed differently are missing: remind the AI of rule 4.")
+        hints.append("Duplicates with a reference typed differently are missing: remind the AI of rule 3.")
     if any("two vendor accounts" in r for r in reasons):
-        hints.append("Duplicates under a second vendor account are missing: remind the AI of rule 5.")
+        hints.append("Duplicates under a second vendor account are missing: remind the AI of rule 4.")
     if any("Recurring charge" in r for r in reasons):
         hints.append("A month in which a contract was charged twice is missing: remind the AI of rule 6.")
     if missing and not hints:
-        hints.append("Some duplicates are missing: compare amounts, currencies and invoice dates with rule 7.")
+        hints.append("Some duplicates are missing: compare amounts, currencies and invoice dates with rule 5.")
     if not missing and not extra:
         print("\nWell done: every real duplicate is in the file, and nothing else.")
     for h in hints:
