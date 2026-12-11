@@ -1,7 +1,7 @@
 """
 Lab 1 ready test: duplicate vendor invoices SAP did not catch.
 
-Follows the rules of the Lab 1 prompt (prompt.md) and is checked against the answer key.
+Built with AI and checked by an auditor against the answer key (ANSWER_KEY).
 Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
 step, and saves lab1_duplicate_invoices.xlsx (sheets Summary and Details).
 Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
@@ -285,6 +285,7 @@ for case, g in det.groupby("CASE", sort=True):
 cases["SAP_CHECK"] = cases.CASE.map(lambda c: view[c][0])
 cases["WHY_SAP_DID_NOT_STOP_IT"] = cases.CASE.map(lambda c: view[c][1])
 cases["CHECK_ON"] = cases.CASE.map(lambda c: "off" if view[c][1].startswith("Check switched off") else "on")
+det["VENDOR_ERDAT"] = pd.to_datetime(det.LIFNR.map(lfa1.set_index("LIFNR").ERDAT)).dt.date
 det["DIFFERS_FROM_FIRST_INVOICE"] = [diffs.get(i, "first invoice of the case") for i in det.index]
 
 paid_cases = cases[cases.PAID >= 2]
@@ -315,7 +316,8 @@ summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS
     "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
     "STATUS": "PAYMENT STATUS", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
 details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
-    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM"]].rename(columns={
+    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM", "VENDOR_ERDAT"]].rename(columns={
+    "VENDOR_ERDAT": "VENDOR CREATED ON (ERDAT)",
     "THIS_INVOICE": "THIS INVOICE", "ZLSPR": "PAYMENT BLOCK (ZLSPR)",
     "DIFFERS_FROM_FIRST_INVOICE": "DIFFERS FROM THE FIRST INVOICE", "BUKRS": "COMPANY CODE (BUKRS)",
     "LIFNR": "VENDOR (LIFNR)", "NAME1": "NAME", "REPRF": "DUPLICATE CHECK (REPRF)", "BELNR": "DOCUMENT (BELNR)", "BLART": "TYPE (BLART)",
@@ -324,7 +326,7 @@ details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", 
 details["DUPLICATE CHECK (REPRF)"] = details["DUPLICATE CHECK (REPRF)"].map(lambda x: "off" if flag(x) == "" else "on")
 details = details[["CASE", "NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
                    "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "THIS INVOICE", "PAYMENT BLOCK (ZLSPR)", "DOCUMENT (BELNR)", "TYPE (BLART)",
-                   "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)"]]
+                   "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)", "VENDOR CREATED ON (ERDAT)"]]
 order = {c: i for i, c in enumerate(summary.CASE)}
 details = details.sort_values(["CASE"], key=lambda s: s.map(order), kind="stable")
 

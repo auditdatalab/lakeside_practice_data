@@ -6,11 +6,11 @@ Every two weeks Audit Data Lab publishes one lab: one audit test, done in your b
 
 **What you'll learn**
 * Work with ready SAP style tables, as if you had just downloaded them
-* Let AI write a working audit test from a precise prompt
-* Run it and reproduce real exceptions
-* Use AI as the engine of your analytics, steer it around its traps, and walk away with solutions that work
+* Run a ready audit test in one click and reproduce real exceptions
+* See case by case why SAP's own control did not stop them
+* Explore the result with AI in plain words, and check its answers
 * Check the result as you would in real life
-* Keep the prompt, script and result as an audit trail you can rerun
+* Keep the test, the result and the checks as an audit trail you can rerun
 
 The data is invented: one fictional manufacturer, Lakeside Components Group, with SAP style tables for fiscal year 2025 and planted findings hidden among harmless look alikes.
 

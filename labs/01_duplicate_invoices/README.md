@@ -13,8 +13,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | 1. Get the data | One click loads the Lakeside practice tables |
 | 2. Run the ready test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
 | 3. Read the result from the generated Excel file | Summary and Details sheets, and the gap in SAP's standard check |
-| 4. The recipe | The eight rules of the test as a prompt ([prompt.md](prompt.md)), and what free AI produced from the same rules: what an auditor's check catches |
-| 5. Ask AI about your result | Five starter questions for Gemini on the Excel file, with answers to check against, then ask your own |
+| 4. Ask AI about your result | Five starter questions for Gemini about the result, with answers to check against, then ask your own |
 
 ## What the ready test finds
 
@@ -44,9 +43,8 @@ The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** h
 | README.md | This page |
 | notebook.ipynb | The Colab notebook for this lab |
 | solution.py | The ready test, with its settings (date window, recurring months) at the top |
-| prompt.md | The eight rules of the test as a prompt for an AI assistant, word for word as in the newsletter, with the numbers to expect |
-| step3_sheets.png, step4_ai_run.png, step4_mistakes.png | Images used in the notebook |
-| answers.json | Answers to the five starter questions of Step 5 |
+| step3_sheets.png | Image used in the notebook |
+| answers.json | Answers to the five starter questions of Step 4 |
 
 ## On your own SAP
 

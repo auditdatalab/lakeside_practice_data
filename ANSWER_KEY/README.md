@@ -20,7 +20,7 @@ The dataset is rebuilt from a fixed random seed, so these numbers are the same o
 
 ## Lab 1 in detail: Duplicate vendor invoices SAP did not catch
 
-Results of the Lab 1 prompt (reference solution: labs/01_duplicate_invoices/solution.py):
+Results of the Lab 1 ready test (labs/01_duplicate_invoices/solution.py):
 
 | Step | Result |
 |---|---|
