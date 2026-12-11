@@ -38,6 +38,7 @@ Results of the Lab 1 prompt (reference solution: labs/01_duplicate_invoices/solu
 | Pairs cleared on both sides but not paid twice (the "cleared is not paid" trap) | 3 |
 | Active vendor records without the duplicate check flag (LFB1 REPRF empty) | **268 of 704 = 38.1%** |
 | Paid pairs involving a vendor without the flag | **20 of 26** |
+| Cases paid more than once involving a vendor without the flag (the Lab 1 check) | **18 of 24** |
 
 Reconciliation of the 440 naive pairs, so that every pair has a reason:
 
