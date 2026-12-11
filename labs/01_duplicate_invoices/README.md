@@ -43,7 +43,8 @@ The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** h
 | README.md | This page |
 | notebook.ipynb | The Colab notebook for this lab |
 | solution.py | The ready test, with its settings (date window, recurring months) at the top |
-| step3_sheets.png | Image used in the notebook |
+| lab1_duplicate_invoices.xlsx | The result of the ready test, as Step 2 generates it (for the download button in Step 3) |
+| step3_sheets.png, download_button.png | Images used in the notebook |
 
 ## On your own SAP
 
