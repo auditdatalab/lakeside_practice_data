@@ -281,7 +281,7 @@ print("        (a case can have more than one reason)")
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
 
 cases = cases.sort_values(["EXCESS_PAID", "AMOUNT"], ascending=False)
-summary = cases[["CASE", "NAMES", "AMOUNT", "CURRENCY", "EXCESS_PAID", "CHECK_ON", "WHY_SAP_DID_NOT_STOP_IT", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
+summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
     "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
     "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
 details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
