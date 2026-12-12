@@ -21,8 +21,10 @@ SAP's own duplicate check compares company code, vendor, currency, invoice date 
 
 | Finding | Lakeside |
 |---|---|
+| Look alike pairs a simple match on vendor, amount and reference gives you | 440 |
 | Potential duplicate cases (groups of matching invoices) | 32, with 65 invoices |
 | Cases paid more than once | 24, EUR 197,100.90 paid too much |
+| Of the money paid more than once, already credited by the suppliers | 3 cases, EUR 29,111.57; still to recover EUR 167,989.33 |
 | Cases posted twice, not paid twice | 8: 2 still open and not blocked, 3 on payment block, 3 already corrected with a supplier credit note |
 | Cases SAP would have caught, but its check is switched off for the vendor | 7, EUR 61,510.99 |
 | Cases that slip through SAP's check even when it is switched on | 25, EUR 135,589.91 |

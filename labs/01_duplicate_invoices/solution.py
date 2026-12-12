@@ -178,6 +178,18 @@ cases["STATUS"] = cases.URGENCY.map(status_text)
 # paid cases first (largest overpayment first), then the cases posted twice but not paid twice (most urgent first)
 cases = cases.sort_values(["URGENCY", "EXCESS_PAID", "AMOUNT"], ascending=[True, False, False]).reset_index(drop=True)
 cases["CASE"] = cases.index + 1
+# supplier credit notes that refund a duplicate already paid twice: same supplier account, company code, amount and currency, dated after the invoices
+kg = bseg[(bseg.KOART == "K") & (bseg.SHKZG == "S")].merge(bkpf[K + ["BLART", "BLDAT", "WAERS"]], on=K)
+kg = kg[kg.BLART == "KG"]
+refund = {}
+for g in det[det.GROUP.isin(cases[cases.PAID >= 2].GROUP)].groupby("GROUP"):
+    grp, inv = g
+    hit = kg[kg.LIFNR.isin(inv.LIFNR) & (kg.BUKRS == inv.BUKRS.iloc[0]) & (kg.WRBTR == inv.WRBTR.iloc[0])
+             & (kg.WAERS == inv.WAERS.iloc[0]) & (kg.BLDAT > inv.BLDAT.max())]
+    if len(hit):
+        refund[grp] = hit.sort_values("BLDAT").BELNR.iloc[0]
+cases["REFUND_CREDIT_NOTE"] = cases.GROUP.map(refund).fillna("")
+cases["REFUNDED"] = [a if r else 0.0 for a, r in zip(cases.AMOUNT, cases.REFUND_CREDIT_NOTE)]
 det["CASE"] = det.GROUP.map(dict(zip(cases.GROUP, cases.CASE)))
 det = det.sort_values(["CASE", "BLDAT", "BELNR"])
 det["BLDAT"] = det.BLDAT.dt.date
@@ -309,12 +321,18 @@ if len(unpaid):
     print(f"The other {len(unpaid)} cases were posted twice but not paid twice:")
     for u, n in unpaid.URGENCY.value_counts().sort_index().items():
         print(f"  {n:>3} {NOT_PAID[u][0]}" + (f": {NOT_PAID[u][1][0].lower() + NOT_PAID[u][1][1:]}" if NOT_PAID[u][1] else ""))
+cred = cases[cases.REFUNDED > 0]
+if len(cred):
+    rest = ", ".join(f"{c} {x:,.2f}" for c, x in (paid_cases.groupby("CURRENCY").EXCESS_PAID.sum()
+                                                  .sub(cred.groupby("CURRENCY").REFUNDED.sum(), fill_value=0)).items() if x > 0)
+    print(f"Of the money paid more than once, the suppliers have already credited {len(cred)} cases with a credit note: "
+          + ", ".join(f"{c} {x:,.2f}" for c, x in cred.groupby("CURRENCY").REFUNDED.sum().items()) + f". Still to recover: {rest}.")
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
 
 cases = cases.sort_values("CASE")
-summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
+summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "REFUNDED", "REFUND_CREDIT_NOTE", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
     "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
-    "STATUS": "PAYMENT STATUS", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
+    "STATUS": "PAYMENT STATUS", "REFUNDED": "CREDITED BY THE SUPPLIER", "REFUND_CREDIT_NOTE": "SUPPLIER CREDIT NOTE (BELNR)", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
 details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
     "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM", "VENDOR_ERDAT"]].rename(columns={
     "VENDOR_ERDAT": "VENDOR CREATED ON (ERDAT)",
