@@ -6,7 +6,7 @@ Every two weeks Audit Data Lab publishes one lab: one audit test, done in your b
 
 **What you'll learn**
 * Work with ready SAP style tables, as if you had just downloaded them
-* Run a ready audit test in one click and reproduce real exceptions
+* Run a complete audit test in one click and reproduce real exceptions
 * See case by case why SAP's standard control did not stop them
 * Explore the result with AI and prepare for the talk with the control owner
 * Keep the test and its result as an audit trail you can rerun

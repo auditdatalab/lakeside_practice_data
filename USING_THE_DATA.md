@@ -25,7 +25,7 @@ The first runs the Lab 1 reference solution in Python (needs pandas), the second
 
 | Folder or file | Content |
 |---|---|
-| labs | One folder per lab: README, Colab notebook, ready test in Python |
+| labs | One folder per lab: README, Colab notebook, test in Python |
 | INPUTS | 23 tables as CSV: T001, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
 | DATA_DICTIONARY.md | Plain English description of every table and field. Paste it into your AI assistant together with your question |
 | ANSWER_KEY | Every planted case by document number and the expected result of each test. Try first, then look |

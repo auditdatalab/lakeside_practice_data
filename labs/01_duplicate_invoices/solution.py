@@ -1,5 +1,5 @@
 """
-Lab 1 ready test: duplicate vendor invoices SAP did not catch.
+Lab 1 test: duplicate vendor invoices SAP did not catch.
 
 Built with AI and checked by an auditor against the answer key (ANSWER_KEY).
 Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each

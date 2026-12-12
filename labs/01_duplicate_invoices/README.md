@@ -11,13 +11,13 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | Step | What you do |
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
-| 2. Run the ready test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
+| 2. Run the test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
 | 3. Read the result from the generated Excel file | Download it with one click: Summary and Details sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
 
-## What the ready test finds
+## What the test finds
 
-SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same, and only for vendors where the check is switched on (LFB1 REPRF). The ready test finds what slips through.
+SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same, and only for vendors where the check is switched on (LFB1 REPRF). The test finds what slips through.
 
 | Finding | Lakeside |
 |---|---|
@@ -36,7 +36,7 @@ A case can have more than one reason. Every case is a potential duplicate until 
 
 ## The result file
 
-The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note.
+The test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note.
 
 ## Files in this folder
 
@@ -44,9 +44,10 @@ The ready test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** h
 |---|---|
 | README.md | This page |
 | notebook.ipynb | The Colab notebook for this lab |
-| solution.py | The ready test, with its settings (date window, recurring months) at the top |
-| lab1_duplicate_invoices.xlsx | The result of the ready test, as Step 2 generates it (for the download button in Step 3) |
+| solution.py | The test, with its settings (date window, recurring months) at the top |
+| lab1_duplicate_invoices.xlsx | The result of the test, as Step 2 generates it (for the download button in Step 3) |
 | step3_sheets.png, download_button.png | Images used in the notebook |
+| four_ways.png | How many of the 32 known cases SAP's check, a simple match and the Audit Data Lab test find (used on the web page and in the email) |
 
 ## On your own SAP
 
