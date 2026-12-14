@@ -61,6 +61,8 @@ To run the same test at work, extract these tables from SAP (for example with SE
 | LFB1 | LIFNR, BUKRS, REPRF, SPERR |
 | LFBK | LIFNR, BANKS, BANKL, BANKN |
 
+You need read only access to these tables. [Which SAP auditor access to request](https://auditdatalab.com/sap-access-for-auditors) shows exactly what to ask your IT team for, display only.
+
 **Expect more work on real data.** Lakeside is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
 
 Run the AI's script where your organisation allows company data. Never paste company data into a public AI tool.
