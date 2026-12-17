@@ -12,7 +12,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
 | 2. Run the test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
-| 3. Read the result from the generated Excel file | Download it with one click: Summary and Details sheets, and the gap in SAP's standard check |
+| 3. Read the result from the generated Excel file | Download it with one click: Summary, Details and Run log sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
 
 ## What the test finds
@@ -36,7 +36,7 @@ A case can have more than one reason. Every case is a potential duplicate until 
 
 ## The result file
 
-The test saves lab1_duplicate_invoices.xlsx with two sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note.
+The test saves lab1_duplicate_invoices.xlsx with three sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note. **Run log** records what ran and on which data: the script and input file fingerprints (SHA256), the rows read, the count after each step and the result, so the run can be evidenced and repeated.
 
 ## Files in this folder
 

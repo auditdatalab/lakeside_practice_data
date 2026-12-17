@@ -3,11 +3,16 @@ Lab 1 test: duplicate vendor invoices SAP did not catch.
 
 Built with AI and checked by an auditor against the answer key (ANSWER_KEY).
 Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
-step, and saves lab1_duplicate_invoices.xlsx (sheets Summary and Details).
+step, and saves lab1_duplicate_invoices.xlsx (sheets Summary, Details and Run log).
+The Run log sheet records what ran, on which files, and the count after each step.
 Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
 """
-import sys, os, re
+import sys, os, re, hashlib, platform
+from datetime import datetime, timezone
 import pandas as pd
+
+STARTED = datetime.now(timezone.utc)
+STEPS = []   # (step, what the test did, count, unit) for the Run log sheet
 
 # Settings you can change
 WINDOW_DAYS = 90        # invoices dated at most this many days apart can be duplicates
@@ -25,6 +30,7 @@ K = ["BUKRS", "BELNR", "GJAHR"]
 v = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART", "BLDAT", "CPUDT", "USNAM", "XBLNR", "WAERS", "STBLG"]], on=K)
 v = v[v.BLART.isin(["KR", "RE"])].copy()
 print("Step 1  vendor invoice lines (KR, RE):", len(v))
+STEPS.append((1, "Vendor invoice lines of document types KR and RE (the population)", len(v), "lines"))
 v1 = v.copy()
 
 # Naive test for comparison: exact match on company code, vendor, amount and reference as stored
@@ -36,9 +42,11 @@ naive_keys = set(zip(n.BUKRS, n.BELNR_x, n.BELNR_y))
 # Step 2: drop reversed and reversal documents
 v = v[v.STBLG == ""]
 print("Step 2  after removing reversals:", len(v))
+STEPS.append((2, "After removing reversed and reversal documents", len(v), "lines"))
 # Step 3: drop credit notes
 v = v[v.SHKZG != "S"]
 print("Step 3  after removing credit notes:", len(v))
+STEPS.append((3, "After removing credit notes", len(v), "lines"))
 
 # Step 4: clean the reference; a reference without any digit (RENT, LEASE, blank) counts as empty
 def clean(x):
@@ -47,6 +55,7 @@ def clean(x):
     return x if re.search(r"\d", x) else ""
 v["REF"] = v.XBLNR.map(clean)
 print("Step 4  references cleaned:", len(v), "lines, of which without a usable reference:", int((v.REF == "").sum()))
+STEPS.append((4, "References cleaned; lines without a usable reference", int((v.REF == "").sum()), "lines"))
 
 # Step 5: supplier key, vendors linked by tax number or bank account (BANKS, BANKL, BANKN), transitive
 parent = {l: l for l in lfa1.LIFNR}
@@ -66,6 +75,7 @@ for col, df in (("STCD1", lfa1), ("ACCOUNT", lfbk)):
         for x in ls[1:]:
             union(ls[0], x)
 v["SUPPLIER"] = v.LIFNR.map(find)
+STEPS.append((5, "Vendor accounts linked to another account of the same supplier (tax number or bank account)", sum(find(l) != l for l in lfa1.LIFNR), "accounts"))
 
 # Step 6: recurring charges. Same supplier, amount, currency and cleaned reference (empty counts too) in 3 or more
 # calendar months. Expected rhythm: one invoice per month. A month with two or more invoices is an exception.
@@ -84,6 +94,7 @@ rp["TYPE"] = "Recurring charge posted twice"
 print(f"Step 6  recurring charges: {rec.groupby(G).ngroups} series with {len(rec)} invoices;"
       f" {int((rec.IN_MONTH == 1).sum())} invoices in months with one invoice (cleared),"
       f" {len(ex)} invoices in months posted twice = {len(rp)} pairs")
+STEPS.append((6, f"Regular monthly charges set aside ({rec.groupby(G).ngroups} series); kept only where posted twice in one month", len(rec), "invoices"))
 
 # Step 7: pairs with same supplier, amount, currency and cleaned reference (empty matches empty), invoice dates within WINDOW_DAYS
 p = v.merge(v, on=["SUPPLIER", "WRBTR", "WAERS", "REF"])
@@ -91,6 +102,7 @@ p = p[(p.BUKRS_x + p.BELNR_x) < (p.BUKRS_y + p.BELNR_y)]
 p = p[(p.BLDAT_x - p.BLDAT_y).abs().dt.days <= WINDOW_DAYS].copy()
 p["TYPE"] = "Duplicate invoice"
 print("Step 7  remaining lines:", len(v), f"| duplicate pairs within {WINDOW_DAYS} days:", len(p), "+ recurring exceptions:", len(rp), "=", len(p) + len(rp))
+STEPS.append((7, f"Pairs with the same supplier, amount, currency and reference within {WINDOW_DAYS} days, plus monthly charges posted twice", len(p) + len(rp), "pairs"))
 p = pd.concat([p, rp.drop(columns=[c for c in rp.columns if c not in p.columns])], ignore_index=True)
 
 # Step 8: paid twice = both lines cleared by a payment document (KZ or ZP)
@@ -102,6 +114,7 @@ p["CLEARED_BOTH"] = (p.AUGBL_x != "") & (p.AUGBL_y != "")
 p["IN_NAIVE"] = [(b, x, y) in naive_keys for b, x, y in zip(p.BUKRS_x, p.BELNR_x, p.BELNR_y)]
 paid = p[p.PAID_TWICE]
 print("Step 8  pairs paid twice:", len(paid), "| cleared both but not paid twice:", int((p.CLEARED_BOTH & ~p.PAID_TWICE).sum()))
+STEPS.append((8, "Pairs where both invoices were paid", len(paid), "pairs"))
 print("        paid pairs missed by the naive exact match:", int((~paid.IN_NAIVE).sum()))
 
 # money paid more than once: per paid duplicate group, (documents in group minus 1) times the amount
@@ -122,6 +135,7 @@ act = act[(act.SPERR_A == "") & (act.LOEVM == "")]
 noflag = set(zip(act.loc[act.REPRF == "", "LIFNR"], act.loc[act.REPRF == "", "BUKRS"]))
 share = len(noflag) / len(act)
 inv = [((r.LIFNR_x, r.BUKRS_x) in noflag) or ((r.LIFNR_y, r.BUKRS_y) in noflag) for r in paid.itertuples()]
+STEPS.append((9, f"Active vendor records without SAP's duplicate check (LFB1 REPRF), of {len(act)}", len(noflag), "records"))
 print(f"Step 9  active vendor records without duplicate check flag: {len(noflag)} of {len(act)} = {share:.1%};"
       f" paid pairs involving one: {sum(inv)}")
 
@@ -375,4 +389,72 @@ with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
                     cell.number_format = "#,##0.00"
                 if shaded:
                     cell.fill = shade
+    # Run log: what ran, on which files, the count after each step and the result
+    FINISHED = datetime.now(timezone.utc)
+    me = os.path.abspath(sys.argv[0]) if os.path.isfile(sys.argv[0]) else __file__
+    fp = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+    rows = [("RUN", None, None, None),
+            ("", "Test", "Lab 1: Duplicate vendor invoices", None),
+            ("", "Script", os.path.basename(me), None),
+            ("", "Script fingerprint (SHA256)", fp(me), None),
+            ("", "Run started (UTC)", STARTED.strftime("%d %b %Y %H:%M:%S"), None),
+            ("", "Run finished (UTC)", FINISHED.strftime("%d %b %Y %H:%M:%S"), None),
+            ("", "Software", f"Python {platform.python_version()}, pandas {pd.__version__}", None),
+            ("", "Settings", f"WINDOW_DAYS = {WINDOW_DAYS}, RECURRING_MONTHS = {RECURRING_MONTHS}", None),
+            ("", "Input folder", IN, None),
+            (None, None, None, None),
+            ("INPUT FILES", "FILE", "ROWS READ", "SHA256 FINGERPRINT")]
+    for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk]):
+        rows.append(("", n + ".csv", len(d), fp(os.path.join(IN, n + ".csv"))))
+    rows += [(None, None, None, None), ("STEPS", "WHAT THE TEST DID", "COUNT", "UNIT")]
+    rows += [(n, t, c, u) for n, t, c, u in STEPS]
+    rows += [(None, None, None, None), ("RESULT", "FIGURE", "VALUE", "UNIT")]
+    res = [("Potential duplicate cases", len(cases), "cases"), ("Invoices in these cases", len(det), "invoices"),
+           ("Cases paid more than once", len(paid_cases), "cases")]
+    for cur, x in paid_cases.groupby("CURRENCY").EXCESS_PAID.sum().items():
+        cr = float(cases.loc[cases.CURRENCY == cur, "REFUNDED"].sum())
+        res += [("Paid more than once", round(x, 2), cur), ("Already credited by the suppliers", round(cr, 2), cur),
+                ("Still to recover", round(x - cr, 2), cur)]
+    res += [("Cases SAP would have caught if its check had been on (exact copies)", int((cases.SAP_CHECK == "Check switched off").sum()), "cases"),
+            ("Cases that slip through SAP's check even when it is on", int((cases.SAP_CHECK == "Missed even with the check on").sum()), "cases"),
+            ("Cases posted twice but not paid twice", int((cases.URGENCY > 0).sum()), "cases")]
+    res += [("  " + NOT_PAID[u][0], int(n), "cases") for u, n in cases[cases.URGENCY > 0].URGENCY.value_counts().sort_index().items()]
+    rows += [("", f, v, u) for f, v, u in res]
+    ws = xl.book.create_sheet("Run log")
+    WIDTH = {1: 12, 2: 52, 3: 13, 4: 60}
+    section = None
+    for r, row in enumerate(rows, 1):
+        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT"):
+            section = row[0]
+        merge = section == "RUN" and row[0] != "RUN" and row[1] is not None
+        lines = 1
+        for c, val in enumerate(row, 1):
+            if val is None:
+                continue
+            cell = ws.cell(r, c, val)
+            fingerprint = isinstance(val, str) and len(val) == 64 and re.fullmatch(r"[0-9a-f]+", val) is not None
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                align = "center" if c == 1 else "right"
+            else:
+                align = None
+            cell.alignment = Alignment(wrap_text=not fingerprint, vertical="top", horizontal=align, indent=1 if c == 4 else 0)
+            if fingerprint:
+                cell.font = Font(size=9)
+            if isinstance(val, float):
+                cell.number_format = "#,##0.00"
+            elif isinstance(val, int) and not isinstance(val, bool):
+                cell.number_format = "#,##0"
+            if isinstance(val, str) and not fingerprint:
+                room = WIDTH[3] + WIDTH[4] if merge and c == 3 else WIDTH[c]
+                lines = max(lines, -(-len(val) // int(room * 1.3)))
+        if merge:
+            ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=4)
+        if lines > 1:
+            ws.row_dimensions[r].height = 14 * lines
+        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT"):
+            for c in range(1, 5):
+                ws.cell(r, c).font = Font(bold=True, color="FFFFFF")
+                ws.cell(r, c).fill = PatternFill("solid", start_color="C4613A")
+    for c, w in WIDTH.items():
+        ws.column_dimensions["ABCD"[c - 1]].width = w
 print("Saved", OUT)
