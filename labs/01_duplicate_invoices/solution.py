@@ -21,6 +21,23 @@ RECURRING_MONTHS = 3    # a charge seen in at least this many months is a recurr
 IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("lakeside_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
 rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
+# Learning version: built and checked only on the Lakeside practice data.
+# The fingerprints below are the five Lakeside files as published on GitHub (line endings ignored).
+LAKESIDE = {"BKPF": "d34f5f698d6956e75621a58e4b0d6550b8597dec2d2c3da876bcae8e1b29f111",
+            "BSEG": "ddbc50ad0bbf76ab4fbedeb8fd83f2186871a1f6bffe4b526331dc452571b192",
+            "LFA1": "5f359b531e84b273a6b5e5ee5ccbd5beaab1b5fe5894e72e385f4ea6142d447f",
+            "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
+            "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61"}
+same = lambda n: hashlib.sha256(open(os.path.join(IN, n + ".csv"), "rb").read().replace(b"\r", b"")).hexdigest() == LAKESIDE[n]
+IS_LAKESIDE = all(same(n) for n in LAKESIDE)
+NOTICE = ("NOT VALIDATED FOR THESE FILES. This is the learning version of the Lab 1 test, built and checked only on the "
+          "Lakeside practice data. It does not check your files, your settings or completeness, so its result on your own "
+          "SAP data is not validated and is not fit for an audit file. A work kit for your own SAP data is in preparation: "
+          "auditdatalab.com/lab1")
+if not IS_LAKESIDE:
+    print("=" * 100)
+    print(NOTICE)
+    print("=" * 100)
 print("Read    rows per file: " + ", ".join(f"{n} {len(d):,}" for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk])))
 bseg["WRBTR"] = bseg["WRBTR"].astype(float)
 bkpf["BLDAT"] = pd.to_datetime(bkpf["BLDAT"])
@@ -342,6 +359,9 @@ if len(cred):
     print(f"Of the money paid more than once, the suppliers have already credited {len(cred)} cases with a credit note: "
           + ", ".join(f"{c} {x:,.2f}" for c, x in cred.groupby("CURRENCY").REFUNDED.sum().items()) + f". Still to recover: {rest}.")
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
+if not IS_LAKESIDE:
+    print()
+    print(NOTICE)
 
 cases = cases.sort_values("CASE")
 summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "REFUNDED", "REFUND_CREDIT_NOTE", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
@@ -421,10 +441,19 @@ with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
     res += [("  " + NOT_PAID[u][0], int(n), "cases") for u, n in cases[cases.URGENCY > 0].URGENCY.value_counts().sort_index().items()]
     rows += [("", f, v, u) for f, v, u in res]
     ws = xl.book.create_sheet("Run log")
+    if not IS_LAKESIDE:
+        rows.insert(0, ("NOTICE", NOTICE, None, None))
+        nw = xl.book.create_sheet("NOT VALIDATED", 0)
+        nw.column_dimensions["A"].width = 110
+        nw["A1"] = NOTICE
+        nw["A1"].font = Font(bold=True, color="C4613A", size=13)
+        nw["A1"].alignment = Alignment(wrap_text=True, vertical="top")
+        nw.row_dimensions[1].height = 90
+        xl.book.active = 0
     WIDTH = {1: 12, 2: 52, 3: 13, 4: 60}
     section = None
     for r, row in enumerate(rows, 1):
-        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT"):
+        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT", "NOTICE"):
             section = row[0]
         merge = section == "RUN" and row[0] != "RUN" and row[1] is not None
         lines = 1

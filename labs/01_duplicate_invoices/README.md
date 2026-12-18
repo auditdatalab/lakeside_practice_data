@@ -65,6 +65,8 @@ You need read only access to these tables. [Which SAP auditor access to request]
 
 **Expect more work on real data.** Lakeside is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
 
+**solution.py is the learning version.** It is built and checked only on the Lakeside files. It does not check your files, your settings or completeness, so on any other files it runs but marks the result "NOT VALIDATED" (at the top of the output and on a first sheet in the Excel file). A work kit for your own SAP data is in preparation.
+
 Run the AI's script where your organisation allows company data. Never paste company data into a public AI tool.
 
 ## Challenge
